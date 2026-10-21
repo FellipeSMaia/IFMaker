@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Emprestimo;
+use App\Models\Item;
+use App\Models\Monitor;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class EmprestimoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_monitor_creates_pending_loan_without_decreasing_stock(): void
+    {
+        $monitor = $this->createMonitor();
+        $item = $this->createItem(5);
+
+        Livewire::actingAs($monitor, 'monitor')
+            ->test('emprestimos.create')
+            ->set('aluno_nome', 'Aluno Monitor')
+            ->set('aluno_matricula', 'ALU-001')
+            ->set('item_id', $item->id)
+            ->set('quantidade', 2)
+            ->set('motivo', 'Aula prática')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('emprestimos', [
+            'status' => 'pendente',
+            'quantidade' => 2,
+            'solicitante_id' => $monitor->id,
+            'solicitante_type' => Monitor::class,
+        ]);
+        $this->assertSame(5, $item->fresh()->quantidade);
+    }
+
+    public function test_admin_approves_pending_loan_and_decreases_stock(): void
+    {
+        $admin = User::factory()->create();
+        $item = $this->createItem(5);
+        $emprestimo = Emprestimo::create([
+            'aluno_nome' => 'Aluno Monitor',
+            'aluno_matricula' => 'ALU-002',
+            'item_id' => $item->id,
+            'quantidade' => 2,
+            'data_emissao' => now(),
+            'data_devolucao' => now()->addDay(),
+            'motivo' => 'Aula prática',
+            'status' => 'pendente',
+        ]);
+
+        Livewire::actingAs($admin, 'web')
+            ->test('emprestimos.manage')
+            ->call('approve', $emprestimo->id)
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('emprestimos', ['id' => $emprestimo->id, 'status' => 'aprovado']);
+        $this->assertSame(3, $item->fresh()->quantidade);
+    }
+
+    public function test_loan_cannot_empty_inventory(): void
+    {
+        $admin = User::factory()->create();
+        $item = $this->createItem(2);
+
+        Livewire::actingAs($admin, 'web')
+            ->test('emprestimos.create')
+            ->set('aluno_nome', 'Aluno Admin')
+            ->set('aluno_matricula', 'ALU-003')
+            ->set('item_id', $item->id)
+            ->set('quantidade', 2)
+            ->set('motivo', 'Aula prática')
+            ->call('save')
+            ->assertHasErrors(['quantidade']);
+
+        $this->assertDatabaseCount('emprestimos', 0);
+        $this->assertSame(2, $item->fresh()->quantidade);
+    }
+
+    public function test_admin_finishes_loan_with_partial_loss_and_records_return_details(): void
+    {
+        $admin = User::factory()->create();
+        $item = $this->createItem(3);
+        $emprestimo = Emprestimo::create([
+            'aluno_nome' => 'Aluno com devolução parcial',
+            'aluno_matricula' => 'ALU-004',
+            'item_id' => $item->id,
+            'quantidade' => 2,
+            'data_emissao' => now(),
+            'data_devolucao' => now()->addDay(),
+            'motivo' => 'Teste de perda',
+            'status' => 'aprovado',
+        ]);
+
+        Livewire::actingAs($admin, 'web')
+            ->test('emprestimos.detalhes')
+            ->call('abrir', $emprestimo->id)
+            ->call('abrirFinalizacao')
+            ->set('cenarioFinalizacao', 'perda')
+            ->set('quantidadeDevolvida', 1)
+            ->set('observacoesDevolucao', 'Uma unidade danificada')
+            ->call('finalizar')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('emprestimos', [
+            'id' => $emprestimo->id,
+            'status' => 'devolvido',
+            'quantidade_devolvida' => 1,
+            'quantidade_perdida' => 1,
+            'tipo_devolucao' => 'perda',
+            'observacoes_devolucao' => 'Uma unidade danificada',
+        ]);
+        $this->assertSame(4, $item->fresh()->quantidade);
+    }
+
+    private function createMonitor(): Monitor
+    {
+        return Monitor::create([
+            'nome' => 'Monitor Teste',
+            'matricula' => 'MON-TESTE',
+            'email' => 'monitor-teste@example.com',
+            'senha' => 'password123',
+            'status' => true,
+        ]);
+    }
+
+    private function createItem(int $quantidade): Item
+    {
+        return Item::create([
+            'nome' => 'Item Teste',
+            'patrimonio' => 'PAT-'.$quantidade.'-'.uniqid(),
+            'categoria' => 'ferramenta',
+            'quantidade' => $quantidade,
+            'ativo' => 'ativo',
+            'disponibilidade' => 'disponivel',
+        ]);
+    }
+}
