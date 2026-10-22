@@ -72,47 +72,66 @@ new #[Layout('layouts.app')] class extends Component
 };
 ?>
 
-<div class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
-    <div class="w-full">
-        <div class="mb-6 flex flex-col gap-4 border-b bg-green-800 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="mt-2 text-2xl font-bold">Solicitações pendentes</h1>
-            </div>
-            <div class="flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('emprestimos') }}" class="inline-flex items-center bg-slate-50 justify-center rounded-full px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-100">Voltar</a>
-                <a href="{{ route('emprestimos.create') }}" class="inline-flex items-center justify-center rounded-full bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-100">Novo empréstimo</a>
-            </div> 
-            
+<div class="page-stack-sm">
+    <div class="page-actions">
+        <div>
+            <h2 class="text-sm font-semibold text-gray-900">Solicitações pendentes</h2>
+            <p class="mt-0.5 text-xs text-gray-500">Aprove ou negue os empréstimos solicitados pelos monitores.</p>
         </div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+            <a href="{{ route('emprestimos') }}" class="secondary-button">Voltar</a>
+            <a href="{{ route('emprestimos.create') }}" class="primary-button">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Novo Empréstimo
+            </a>
+        </div>
+    </div>
 
-        @if (session('success'))
-            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+    @if (session('success'))
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+    @endif
+    @error('estoque')
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ $message }}</div>
+    @enderror
+
+    <div class="data-table-card">
+        <table class="data-table min-w-[800px]">
+            <thead>
+                <tr>
+                    <th>Aluno</th>
+                    <th>Item</th>
+                    <th class="!text-center">Quantidade</th>
+                    <th>Motivo</th>
+                    <th class="!text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($this->emprestimos as $emprestimo)
+                    <tr wire:key="solicitacao-{{ $emprestimo->id }}">
+                        <td>
+                            <div class="font-medium text-gray-900">{{ $emprestimo->aluno_nome }}</div>
+                            <div class="font-mono text-xs text-gray-500">{{ $emprestimo->aluno_matricula }}</div>
+                        </td>
+                        <td>
+                            <div class="font-medium text-gray-900">{{ $emprestimo->item->nome }}</div>
+                            <div class="font-mono text-xs text-gray-500">{{ $emprestimo->item->patrimonio ?? 'Sem patrimônio' }}</div>
+                        </td>
+                        <td class="text-center font-mono">{{ $emprestimo->quantidade }}</td>
+                        <td class="max-w-xs text-xs">{{ $emprestimo->motivo }}</td>
+                        <td>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <button type="button" wire:click="approve({{ $emprestimo->id }})" class="primary-button px-3 py-1 text-xs">Aprovar</button>
+                                <button type="button" wire:click="deny({{ $emprestimo->id }})" wire:confirm="Deseja negar este empréstimo?" class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100">Negar</button>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @if ($this->emprestimos->isEmpty())
+            <div class="empty-state">Nenhuma solicitação pendente.</div>
         @endif
-        @error('estoque')
-            <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ $message }}</div>
-        @enderror
-
-        <div class="overflow-hidden border-y border-slate-200 bg-white">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                    <thead class="bg-slate-100 text-xs uppercase tracking-[0.18em] text-slate-500">
-                        <tr><th class="px-5 py-4 font-medium">Aluno</th><th class="px-5 py-4 font-medium">Item</th><th class="px-5 py-4 font-medium">Quantidade</th><th class="px-5 py-4 font-medium">Motivo</th><th class="px-5 py-4 font-medium">Ações</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
-                        @forelse ($this->emprestimos as $emprestimo)
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-4"><p class="font-semibold text-slate-900">{{ $emprestimo->aluno_nome }}</p><p class="text-slate-500">{{ $emprestimo->aluno_matricula }}</p></td>
-                                <td class="px-5 py-4"><p class="font-medium text-slate-900">{{ $emprestimo->item->nome }}</p><p class="text-slate-500">{{ $emprestimo->item->patrimonio ?? 'Sem patrimônio' }}</p></td>
-                                <td class="px-5 py-4 text-slate-600">{{ $emprestimo->quantidade }}</td>
-                                <td class="max-w-xs px-5 py-4 text-slate-600">{{ $emprestimo->motivo }}</td>
-                                <td class="px-5 py-4"><div class="flex flex-wrap gap-2"><button type="button" wire:click="approve({{ $emprestimo->id }})" class="rounded-full bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Aprovar</button><button type="button" wire:click="deny({{ $emprestimo->id }})" wire:confirm="Deseja negar este empréstimo?" class="rounded-full bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700">Negar</button></div></td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">Nenhuma solicitação pendente.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 </div>

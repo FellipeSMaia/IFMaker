@@ -19,15 +19,21 @@
     --color-sidebar-text-active: #ffffff;
 }
 
-.text-ifg-600 { color: var(--color-ifg-600); }
-.bg-ifg-600 { background-color: var(--color-ifg-600); }
-
 [x-cloak] {
     display: none !important;
 }
 
-* {
-    box-sizing: border-box;
+@layer base {
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: #f5f7f6;
+        color: #111827;
+        margin: 0;
+    }
 }
 
 ::-webkit-scrollbar {
@@ -48,9 +54,181 @@
     background: #9ca3af;
 }
 
-body {
-    font-family: var(--font-sans);
-    background-color: #f5f7f6;
-    color: #111827;
-    margin: 0;
+/* Componentes do design "Inventário Maker" (Figma Make). */
+@layer components {
+    /* Shell administrativo */
+    .app-sidebar {
+        @apply fixed inset-y-0 left-0 z-20 flex w-64 flex-col bg-sidebar;
+    }
+
+    .app-brand {
+        @apply flex items-center gap-3 border-b border-white/10 px-5 py-5;
+    }
+
+    .app-brand-mark {
+        @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ifg-600 text-white;
+    }
+
+    .app-nav {
+        @apply flex-1 space-y-0.5 overflow-y-auto px-3 py-4;
+    }
+
+    .app-nav-label {
+        @apply px-2 pb-2 text-xs font-medium uppercase tracking-widest text-sidebar-text/50;
+    }
+
+    .app-nav-link {
+        @apply flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-sidebar-text transition-all duration-150 hover:bg-sidebar-hover;
+    }
+
+    .app-nav-link.is-active {
+        @apply bg-sidebar-active text-white hover:bg-sidebar-active;
+    }
+
+    .app-profile {
+        @apply border-t border-white/10 px-4 py-4;
+    }
+
+    .app-avatar {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ifg-600 text-xs font-semibold text-white;
+    }
+
+    .app-topbar {
+        @apply fixed left-64 right-0 top-0 z-10 flex h-14 items-center gap-4 border-b border-gray-200 bg-white px-6;
+    }
+
+    .app-search {
+        @apply relative;
+    }
+
+    .app-search-input {
+        @apply w-56 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-9 pr-4 text-sm transition-all placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ifg-500;
+    }
+
+    .app-icon-button {
+        @apply relative rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100;
+    }
+
+    .app-main {
+        @apply ml-64 min-h-screen pt-14;
+    }
+
+    .app-content {
+        @apply max-w-7xl p-6;
+    }
+
+    /* Blocos de página */
+    .page-stack {
+        @apply space-y-6;
+    }
+
+    .page-stack-sm {
+        @apply space-y-4;
+    }
+
+    .page-actions {
+        @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .filter-group {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .filter-button {
+        @apply rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500 transition-all hover:border-ifg-300 hover:text-ifg-700;
+    }
+
+    .filter-button.is-active {
+        @apply border-ifg-600 bg-ifg-600 text-white hover:text-white;
+    }
+
+    .primary-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ifg-700 focus:outline-none focus:ring-2 focus:ring-ifg-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .secondary-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-ifg-300 hover:text-ifg-700 focus:outline-none focus:ring-2 focus:ring-ifg-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .danger-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .card {
+        @apply rounded-xl border border-gray-200 bg-white p-5;
+    }
+
+    .card-heading {
+        @apply mb-4 flex items-center justify-between gap-3;
+    }
+
+    .card-title {
+        @apply text-sm font-semibold text-gray-900;
+    }
+
+    .card-subtitle {
+        @apply text-xs text-gray-500;
+    }
+
+    .card-link {
+        @apply text-xs font-medium text-ifg-600 hover:underline;
+    }
+
+    .card-icon {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ifg-50 text-ifg-700;
+    }
+
+    /* Tabelas */
+    .data-table-card {
+        @apply overflow-x-auto rounded-xl border border-gray-200 bg-white;
+    }
+
+    .data-table {
+        @apply w-full text-sm;
+    }
+
+    .data-table thead tr {
+        @apply border-b border-gray-100 bg-gray-50/60;
+    }
+
+    .data-table th {
+        @apply px-4 py-3 text-left text-xs font-medium text-gray-500;
+    }
+
+    .data-table td {
+        @apply px-4 py-3 text-gray-600;
+    }
+
+    .data-table tbody tr {
+        @apply border-b border-gray-50 transition-colors hover:bg-gray-50/50;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+        @apply bg-gray-50/30;
+    }
+
+    .status-badge {
+        @apply inline-flex shrink-0 items-center rounded-md px-2.5 py-1 text-xs font-medium;
+    }
+
+    .empty-state {
+        @apply py-12 text-center text-sm text-gray-400;
+    }
+
+    /* Formulários */
+    .form-label {
+        @apply mb-1.5 block text-xs font-medium text-gray-600;
+    }
+
+    .form-input {
+        @apply block w-full rounded-lg border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-none placeholder:text-gray-400 focus:border-ifg-500 focus:outline-none focus:ring-2 focus:ring-ifg-500/20;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs text-red-600;
+    }
+
+    .form-actions {
+        @apply flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-4;
+    }
 }

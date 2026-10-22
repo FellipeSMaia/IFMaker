@@ -44,30 +44,63 @@ new class extends Component
 };
 ?>
 
-<section class="border-t border-emerald-100/80 px-6 py-6 sm:px-8">
-    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h2 class="text-lg font-semibold text-emerald-950">Histórico de empréstimos</h2><p class="mt-1 text-sm text-emerald-700/70">Empréstimos finalizados, cancelados ou negados.</p></div>@can('manage-monitors')<button type="button" wire:click="limparHistorico" wire:confirm="Deseja realmente limpar todo o histórico de empréstimos? Esta ação não pode ser desfeita." class="inline-flex items-center justify-center rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Limpar histórico</button>@endcan</div>
-    @if (session('success'))
-        <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
-    @endif
-    <div class="overflow-hidden rounded-2xl border border-emerald-200/60 bg-white">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-emerald-200/60 text-left text-sm">
-                <thead class="text-xs uppercase tracking-[0.18em] text-emerald-700"><tr><th class="px-5 py-4 font-medium">Responsável</th><th class="px-5 py-4 font-medium">Aluno</th><th class="px-5 py-4 font-medium">Item</th><th class="px-5 py-4 font-medium">Devolução</th><th class="px-5 py-4 font-medium">Status</th><th class="px-5 py-4 font-medium">Observações</th></tr></thead>
-                <tbody class="divide-y divide-emerald-100/60 bg-white">
-                    @forelse ($this->historico as $emprestimo)
-                        <tr wire:key="historico-emprestimo-{{ $emprestimo->id }}" class="hover:bg-emerald-100/30">
-                            <td class="px-5 py-4 text-emerald-800">{{ $emprestimo->solicitante?->name ?? $emprestimo->solicitante?->nome ?? 'Não identificado' }}</td>
-                            <td class="px-5 py-4 text-emerald-800">{{ $emprestimo->aluno_nome }}</td>
-                            <td class="px-5 py-4 text-emerald-800">{{ $emprestimo->item->nome }}</td>
-                            <td class="px-5 py-4 text-emerald-800">{{ $emprestimo->quantidade_devolvida ?? '-' }} de {{ $emprestimo->quantidade }}<br><span class="text-xs text-red-600">Perdida: {{ $emprestimo->quantidade_perdida ?? 0 }}</span></td>
-                            <td class="px-5 py-4"><span @class(['inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset', 'bg-emerald-100 text-emerald-700 ring-emerald-600/20' => $emprestimo->status === 'devolvido', 'bg-red-50 text-red-700 ring-red-600/20' => in_array($emprestimo->status, ['cancelado', 'negado'], true)])>{{ $emprestimo->status === 'devolvido' ? 'Devolvido - '.match ($emprestimo->tipo_devolucao) { 'perda' => 'perda/avaria', 'troca' => 'troca', default => 'total' } : ucfirst($emprestimo->status) }}</span></td>
-                            <td class="max-w-xs px-5 py-4 text-emerald-700">{{ $emprestimo->observacoes_devolucao ?? '-' }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-emerald-600">Nenhum registro no histórico.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+<div>
+    <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h2 class="card-title">Histórico de empréstimos</h2>
+            <p class="card-subtitle mt-0.5">Empréstimos finalizados, cancelados ou negados.</p>
         </div>
+        @can('manage-monitors')
+            <button
+                type="button"
+                wire:click="limparHistorico"
+                wire:confirm="Deseja realmente limpar todo o histórico de empréstimos? Esta ação não pode ser desfeita."
+                class="inline-flex shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-100"
+            >Limpar histórico</button>
+        @endcan
     </div>
-</section>
+
+    @if (session('success'))
+        <div class="mx-5 mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+    @endif
+
+    <div class="overflow-x-auto">
+        <table class="data-table min-w-[900px]">
+            <thead>
+                <tr>
+                    <th>Responsável</th>
+                    <th>Aluno</th>
+                    <th>Item</th>
+                    <th>Devolução</th>
+                    <th>Status</th>
+                    <th>Observações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($this->historico as $emprestimo)
+                    <tr wire:key="historico-emprestimo-{{ $emprestimo->id }}">
+                        <td class="!text-gray-700">{{ $emprestimo->solicitante?->name ?? $emprestimo->solicitante?->nome ?? 'Não identificado' }}</td>
+                        <td class="font-medium !text-gray-900">{{ $emprestimo->aluno_nome }}</td>
+                        <td>{{ $emprestimo->item->nome }}</td>
+                        <td class="whitespace-nowrap">
+                            <div class="font-mono text-xs">{{ $emprestimo->quantidade_devolvida ?? '-' }} de {{ $emprestimo->quantidade }}</div>
+                            <div class="mt-0.5 text-xs text-red-600">Perdida: {{ $emprestimo->quantidade_perdida ?? 0 }}</div>
+                        </td>
+                        <td>
+                            <span @class([
+                                'status-badge',
+                                'bg-emerald-100 text-emerald-800' => $emprestimo->status === 'devolvido',
+                                'bg-red-100 text-red-700' => in_array($emprestimo->status, ['cancelado', 'negado'], true),
+                            ])>{{ $emprestimo->status === 'devolvido' ? 'Devolvido - '.match ($emprestimo->tipo_devolucao) { 'perda' => 'perda/avaria', 'troca' => 'troca', default => 'total' } : ucfirst($emprestimo->status) }}</span>
+                        </td>
+                        <td class="max-w-xs text-xs">{{ $emprestimo->observacoes_devolucao ?? '-' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    @if ($this->historico->isEmpty())
+        <div class="empty-state">Nenhum registro no histórico.</div>
+    @endif
+</div>

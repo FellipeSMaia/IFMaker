@@ -56,109 +56,122 @@ new class extends Component
 };
 ?>
 
-<div class="min-h-screen w-full bg-emerald-50 px-4 py-8 sm:px-6 lg:px-8">
-    <div class="w-full overflow-hidden border-b border-slate-200 bg-white">
-        <div class="bg-green-800 px-6 py-8 text-white sm:px-8">
-            <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200">Inventário</p>
-            <h1 class="mt-3 text-2xl font-semibold">Editar item</h1>
+<div class="page-stack-sm">
+    <div class="page-actions">
+        <div>
+            <h2 class="text-sm font-semibold text-gray-900">Editar item</h2>
+            <p class="mt-0.5 text-xs text-gray-500">Atualize os dados do item no inventário.</p>
         </div>
+        <a href="{{ route('inventario') }}" class="secondary-button shrink-0">Voltar para a lista</a>
+    </div>
 
-        <div class="grid gap-8 px-6 py-8 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <form wire:submit.prevent="submit" class="space-y-6">
-                @if (session('success'))
-                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <form wire:submit.prevent="submit" class="card space-y-5">
+            @if (session('success'))
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                <div class="grid gap-5 md:grid-cols-2">
-                    <div class="md:col-span-2">
-                        <label for="nome" class="mb-2 block text-sm font-medium text-slate-700">Nome</label>
-                        <input id="nome" type="text" wire:model.defer="nome" placeholder="Ex.: Furadeira de bancada" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                        @error('nome') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="patrimonio" class="mb-2 block text-sm font-medium text-slate-700">Patrimônio</label>
-                        <input id="patrimonio" type="text" wire:model.defer="patrimonio" placeholder="Opcional" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                        @error('patrimonio') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="quantidade" class="mb-2 block text-sm font-medium text-slate-700">Quantidade</label>
-                        <input id="quantidade" type="number" min="0" wire:model.defer="quantidade" placeholder="0" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                        @error('quantidade') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="categoria" class="mb-2 block text-sm font-medium text-slate-700">Categoria</label>
-                        <select id="categoria" wire:model.defer="categoria" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                            <option value="">Selecione</option>
-                            <option value="maquina">Máquina</option>
-                            <option value="insumo">Insumo</option>
-                            <option value="componente">Componente</option>
-                            <option value="ferramenta">Ferramenta</option>
-                            <option value="materia prima">Matéria prima</option>
-                        </select>
-                        @error('categoria') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="disponibilidade" class="mb-2 block text-sm font-medium text-slate-700">Disponibilidade</label>
-                        <select id="disponibilidade" wire:model.defer="disponibilidade" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                            <option value="disponivel">Disponível</option>
-                            <option value="exclusivo para uso local">Exclusivo para uso local</option>
-                        </select>
-                        @error('disponibilidade') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="ativo" class="mb-2 block text-sm font-medium text-slate-700">Status</label>
-                        <select id="ativo" wire:model.defer="ativo" class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition focus:border-sky-500 focus:bg-white focus:ring-sky-500">
-                            <option value="ativo">Ativo</option>
-                            <option value="inativo">Inativo</option>
-                            <option value="manutenção">Em manutenção</option>
-                        </select>
-                        @error('ativo') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="md:col-span-2">
-                        <label for="descricao" class="mb-2 block text-sm font-medium text-slate-700">Descrição</label>
-                        <textarea id="descricao" wire:model.defer="descricao" rows="5" placeholder="Descreva o item, aplicação e observações importantes." class="w-full rounded-2xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-sky-500"></textarea>
-                        @error('descricao') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
-                    </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div class="md:col-span-2">
+                    <label for="nome" class="form-label">Nome</label>
+                    <input id="nome" type="text" wire:model.defer="nome" placeholder="Ex.: Furadeira de bancada" class="form-input">
+                    @error('nome') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <a href="{{ route('inventario') }}" class="inline-flex items-center justify-center rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-                        Voltar para a lista
-                    </a>
-
-                    <button type="submit" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">
-                        Salvar alterações
-                    </button>
+                <div>
+                    <label for="patrimonio" class="form-label">Patrimônio</label>
+                    <input id="patrimonio" type="text" wire:model.defer="patrimonio" placeholder="Opcional" class="form-input">
+                    @error('patrimonio') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
-            </form>
 
-            <aside class="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6">
-                <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Resumo do item</p>
-                <div class="mt-5 space-y-4 text-sm text-slate-600">
-                    <div class="rounded-2xl bg-white p-4 uppercase shadow-sm">
-                        <p class="font-semibold text-slate-900">Nome</p>
-                        <p class="mt-1">{{ $nome }}</p>
+                <div>
+                    <label for="quantidade" class="form-label">Quantidade</label>
+                    <input id="quantidade" type="number" min="0" wire:model.defer="quantidade" placeholder="0" class="form-input">
+                    @error('quantidade') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="categoria" class="form-label">Categoria</label>
+                    <select id="categoria" wire:model.defer="categoria" class="form-input">
+                        <option value="">Selecione</option>
+                        <option value="maquina">Máquina</option>
+                        <option value="insumo">Insumo</option>
+                        <option value="componente">Componente</option>
+                        <option value="ferramenta">Ferramenta</option>
+                        <option value="materia prima">Matéria prima</option>
+                    </select>
+                    @error('categoria') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="disponibilidade" class="form-label">Disponibilidade</label>
+                    <select id="disponibilidade" wire:model.defer="disponibilidade" class="form-input">
+                        <option value="disponivel">Disponível</option>
+                        <option value="exclusivo para uso local">Exclusivo para uso local</option>
+                    </select>
+                    @error('disponibilidade') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="ativo" class="form-label">Status</label>
+                    <select id="ativo" wire:model.defer="ativo" class="form-input">
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                        <option value="manutenção">Em manutenção</option>
+                    </select>
+                    @error('ativo') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="descricao" class="form-label">Descrição</label>
+                    <textarea id="descricao" wire:model.defer="descricao" rows="5" placeholder="Descreva o item, aplicação e observações importantes." class="form-input"></textarea>
+                    @error('descricao') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ route('inventario') }}" class="secondary-button">Cancelar</a>
+                <button type="submit" class="primary-button">Salvar alterações</button>
+            </div>
+        </form>
+
+        <aside class="card self-start">
+            <div class="card-heading">
+                <div class="flex items-center gap-2.5">
+                    <div class="card-icon">
+                        <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                        </svg>
                     </div>
-
-                    <div class="rounded-2xl bg-white p-4 uppercase shadow-sm">
-                        <p class="font-semibold text-slate-900">Patrimônio</p>
-                        <p class="mt-1">{{ $patrimonio ?: 'Não informado' }}</p>
-                    </div>
-
-                    <div class="rounded-2xl bg-white p-4 uppercase shadow-sm">
-                        <p class="font-semibold text-slate-900">Disponibilidade</p>
-                        <p class="mt-1">{{ $disponibilidade }}</p>
+                    <div>
+                        <div class="card-title">Resumo do item</div>
+                        <div class="card-subtitle">Dados atuais</div>
                     </div>
                 </div>
-            </aside>
-        </div>
+            </div>
+
+            <dl class="divide-y divide-gray-100 text-xs">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="font-medium text-gray-500">Nome</dt>
+                    <dd class="mt-0.5 text-sm font-medium text-gray-900">{{ $nome }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="font-medium text-gray-500">Patrimônio</dt>
+                    <dd class="mt-0.5 font-mono text-sm text-gray-900">{{ $patrimonio ?: 'Não informado' }}</dd>
+                </div>
+                <div class="py-2.5 last:pb-0">
+                    <dt class="font-medium text-gray-500">Disponibilidade</dt>
+                    <dd class="mt-1">
+                        <span @class([
+                            'status-badge',
+                            'bg-emerald-100 text-emerald-800' => $disponibilidade === 'disponivel',
+                            'bg-blue-100 text-blue-800' => $disponibilidade !== 'disponivel',
+                        ])>{{ $disponibilidade === 'disponivel' ? 'Disponível' : ucfirst($disponibilidade) }}</span>
+                    </dd>
+                </div>
+            </dl>
+        </aside>
     </div>
 </div>

@@ -146,246 +146,131 @@ new #[Layout('layouts.app')] class extends Component
     }
 };
 ?>
-    <div class="min-h-screen w-full bg-[#f5f7f6] px-5 py-7 lg:px-8">
 
-        <div class="w-full space-y-6">
+@php
+    $filtrosStatus = [
+        'todos' => ['Todos', $this->itensResumo->count()],
+        'disponivel' => ['Disponíveis p/ empréstimo', $this->itensResumo->filter(fn ($item) => $item->ativo === 'ativo' && $item->disponibilidade === 'disponivel' && $item->quantidade > 0)->count()],
+        'ativo' => ['Ativos', $this->itensResumo->where('ativo', 'ativo')->count()],
+        'manutencao' => ['Manutenção', $this->itensResumo->where('ativo', 'manutenção')->count()],
+        'inativo' => ['Inativos', $this->itensResumo->where('ativo', 'inativo')->count()],
+    ];
+@endphp
 
-            <div class="border-b border-gray-200 bg-white px-5 py-5 sm:px-6">
+<div class="page-stack-sm">
+    <div class="page-actions">
+        <div class="filter-group">
+            @foreach ($filtrosStatus as $valor => [$rotulo, $total])
+                <button
+                    type="button"
+                    wire:click="filtrarStatus('{{ $valor }}')"
+                    wire:key="filtro-status-{{ $valor }}"
+                    @class(['filter-button inline-flex items-center gap-1.5', 'is-active' => $statusFiltro === $valor])
+                >
+                    {{ $rotulo }}
+                    <span @class(['font-mono', 'text-white/80' => $statusFiltro === $valor, 'text-gray-400' => $statusFiltro !== $valor])>{{ $total }}</span>
+                </button>
+            @endforeach
 
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <h1 class="mt-1 text-xl font-semibold tracking-tight text-gray-900">Inventário</h1>
-                    </div>
-
-                    <a
-                        href="{{ route('inventario.create') }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-ifg-700"
-                    >
-                        <span class="text-lg leading-none">+</span>
-                        Novo item
-                    </a>
-                </div>
-
-                <div class="mt-5 flex flex-wrap gap-2">
-
-                    <button type="button" wire:click="filtrarStatus('todos')" @class([
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition',
-                        'border-ifg-600 bg-ifg-50 ring-1 ring-ifg-600/20' => $statusFiltro === 'todos',
-                        'border-gray-200 bg-gray-50 hover:border-ifg-300' => $statusFiltro !== 'todos',
-                    ])>
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Total de itens
-                        </p>
-
-                        <p class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->count() }}
-                        </p>
-                    </button>
-
-                    <button type="button" wire:click="filtrarStatus('disponivel')" @class([
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition',
-                        'border-ifg-600 bg-ifg-50 ring-1 ring-ifg-600/20' => $statusFiltro === 'disponivel',
-                        'border-gray-200 bg-gray-50 hover:border-ifg-300' => $statusFiltro !== 'disponivel',
-                    ])>
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Disponíveis para Empréstimo
-                        </p>
-
-                        <p class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->filter(fn ($item) => $item->ativo === 'ativo' && $item->disponibilidade === 'disponivel' && $item->quantidade > 0)->count() }}
-                        </p>
-                    </button>
-
-                    <div class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Categorias
-                        </p>
-
-                        <select wire:model.live="categoriaFiltro" class="rounded-md border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:border-ifg-500 focus:ring-ifg-500">
-                            <option value="todas">Todas</option>
-                            @foreach ($this->itensResumo->pluck('categoria')->unique()->sort() as $categoria)
-                                <option value="{{ $categoria }}">{{ ucfirst($categoria) }}</option>
-                            @endforeach
-                        </select>
-
-                        <span class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->pluck('categoria')->unique()->count() }}
-                        </span>
-                    </div>
-
-                    <button type="button" wire:click="filtrarStatus('ativo')" @class([
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition',
-                        'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600/20' => $statusFiltro === 'ativo',
-                        'border-emerald-200 bg-emerald-50 hover:border-emerald-400' => $statusFiltro !== 'ativo',
-                    ])>
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Ativos
-                        </p>
-
-                        <p class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->where('ativo', 'ativo')->count() }}
-                        </p>
-                    </button>
-
-                    <button type="button" wire:click="filtrarStatus('manutencao')" @class([
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition',
-                        'border-amber-600 bg-amber-50 ring-1 ring-amber-600/20' => $statusFiltro === 'manutencao',
-                        'border-amber-200 bg-amber-50 hover:border-amber-400' => $statusFiltro !== 'manutencao',
-                    ])>
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Em manutenção
-                        </p>
-
-                        <p class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->where('ativo', 'manutenção')->count() }}
-                        </p>
-                    </button>
-
-                    <button type="button" wire:click="filtrarStatus('inativo')" @class([
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition',
-                        'border-red-600 bg-red-50 ring-1 ring-red-600/20' => $statusFiltro === 'inativo',
-                        'border-red-200 bg-red-50 hover:border-red-400' => $statusFiltro !== 'inativo',
-                    ])>
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">
-                            Inativos
-                        </p>
-
-                        <p class="text-sm font-semibold text-gray-900">
-                            {{ $this->itensResumo->where('ativo', 'inativo')->count() }}
-                        </p>
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <div class="mt-6">
-
-                @if ($this->itens->isEmpty())
-
-                        <div class="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center text-sm text-slate-500">
-                        Nenhum item cadastrado ainda.
-                    </div>
-
-                @else
-
-                    <div class="overflow-hidden border-y border-gray-200 bg-white">
-
-                        <div class="overflow-x-auto">
-
-                            <table class="min-w-full divide-y divide-gray-100 text-left text-sm">
-
-                                <thead class="bg-gray-50 text-xs uppercase tracking-[0.16em] text-gray-500">
-
-                                    <tr>
-                                        <th class="px-4 py-3 font-medium">ID</th>
-                                        <th class="px-4 py-3 font-medium">Equipamento</th>
-                                        <th class="px-4 py-3 font-medium">Categoria</th>
-                                        <th class="px-4 py-3 text-center font-medium">Qtd.</th>
-                                        <th class="px-4 py-3 font-medium">Disponibilidade P/ Empréstimo</th>
-                                        <th class="px-4 py-3 font-medium">Status</th>
-                                        <th class="px-4 py-3 font-medium">Atualização</th>
-                                        <th class="px-4 py-3 font-medium">Ações</th>
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody class="divide-y divide-gray-50 bg-white">
-
-                                    @foreach ($this->itens as $item)
-
-                                        <tr
-                                            wire:key="item-{{ $item->id }}"
-                                            class="transition hover:bg-gray-50"
-                                        >
-
-                                            <td class="px-4 py-3 font-mono text-xs text-gray-500">
-                                                {{ $item->patrimonio ?? '—' }}
-                                            </td>
-
-                                            <td class="max-w-xs px-4 py-3 font-medium text-gray-900">
-                                                <div class="truncate">{{ $item->nome }}</div>
-                                                <div class="mt-0.5 max-w-sm truncate text-xs font-normal text-gray-500">
-                                                    {{ $item->descricao ? Str::limit($item->descricao, 70) : 'Sem descrição' }}
-                                                </div>
-                                            </td>
-
-                                            <td class="px-4 py-3 text-gray-600">
-                                                {{ $item->categoria }}
-                                            </td>
-
-                                            <td class="px-4 py-3 text-center font-mono text-gray-900">
-                                                {{ $item->quantidade }}
-                                            </td>
-
-                                            <td class="px-4 py-3">
-                                                <span @class([
-                                                    'inline-flex rounded-md px-2.5 py-1 text-xs font-medium',
-                                                    'bg-emerald-100 text-emerald-800' => $item->disponibilidade === 'disponivel',
-                                                    'bg-slate-100 text-slate-700' => $item->disponibilidade === 'exclusivo para uso local',
-                                                ])>
-                                                    {{ $item->disponibilidade }}
-                                                </span>
-                                            </td>
-
-                                            <td class="px-4 py-3">
-                                                <span @class([
-                                                    'inline-flex rounded-md px-2.5 py-1 text-xs font-medium',
-                                                    'bg-emerald-100 text-emerald-800' => $item->ativo === 'ativo',
-                                                    'bg-amber-100 text-amber-800' => $item->ativo === 'manutenção',
-                                                    'bg-red-100 text-red-700' => $item->ativo === 'inativo',
-                                                ])>
-                                                    {{ $item->ativo === 'manutenção' ? 'Manutenção' : ucfirst($item->ativo) }}
-                                                </span>
-                                            </td>
-
-                                            <td class="whitespace-nowrap px-4 py-3 text-xs text-gray-500">
-                                                {{ $item->updated_at?->format('d/m/Y H:i') ?? '—' }}
-                                            </td>
-
-                                            <td class="px-4 py-3">
-
-                                                <div class="flex items-center gap-2">
-
-                                                    <a
-                                                        href="{{ route('inventario.edit', $item) }}"
-                                                        class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:border-ifg-200 hover:bg-ifg-50 hover:text-ifg-700"
-                                                    >
-                                                        Editar
-                                                    </a>
-
-                                                    <button
-                                                        type="button"
-                                                        wire:click="confirmDelete({{ $item->id }})"
-                                                        class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-                                                    >
-                                                        Excluir
-                                                    </button>
-
-                                                </div>
-
-                                            </td>
-
-                                        </tr>
-
-                                    @endforeach
-
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endif
-            </div>
-            <x-confirm-modal
-                :show="$showDeleteModal"
-                title="Confirmar exclusão"
-                :message="'Tem certeza que deseja excluir o item ' . $itemNameToDelete . '?'"
-                confirmText="Excluir"
-                cancelText="Cancelar"
-                confirmAction="deleteItem"
-                cancelAction="cancelDelete"
-            />
+            <label class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white py-0.5 pl-3 pr-0.5 text-xs font-medium text-gray-500">
+                Categoria
+                <select
+                    wire:model.live="categoriaFiltro"
+                    class="rounded-md border-0 bg-gray-50 py-1 pl-2 pr-7 text-xs font-medium text-gray-700 focus:ring-2 focus:ring-ifg-500"
+                >
+                    <option value="todas">Todas ({{ $this->itensResumo->pluck('categoria')->unique()->count() }})</option>
+                    @foreach ($this->itensResumo->pluck('categoria')->unique()->sort() as $categoria)
+                        <option value="{{ $categoria }}">{{ ucfirst($categoria) }}</option>
+                    @endforeach
+                </select>
+            </label>
         </div>
+
+        <a href="{{ route('inventario.create') }}" class="primary-button shrink-0">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Novo Item
+        </a>
     </div>
+
+    <div class="data-table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Equipamento</th>
+                    <th>Categoria</th>
+                    <th class="!text-center">Qtd.</th>
+                    <th>Disponibilidade</th>
+                    <th>Status</th>
+                    <th>Atualização</th>
+                    <th class="!text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($this->itens as $item)
+                    <tr wire:key="item-{{ $item->id }}">
+                        <td class="whitespace-nowrap font-mono text-xs !text-gray-500">{{ $item->patrimonio ?? '—' }}</td>
+                        <td class="max-w-xs">
+                            <div class="truncate font-medium text-gray-900">{{ $item->nome }}</div>
+                            <div class="mt-0.5 truncate text-xs text-gray-500">
+                                {{ $item->descricao ? Str::limit($item->descricao, 70) : 'Sem descrição' }}
+                            </div>
+                        </td>
+                        <td>{{ ucfirst($item->categoria) }}</td>
+                        <td class="text-center font-mono !text-gray-900">{{ $item->quantidade }}</td>
+                        <td>
+                            <span @class([
+                                'status-badge',
+                                'bg-emerald-100 text-emerald-800' => $item->disponibilidade === 'disponivel',
+                                'bg-blue-100 text-blue-800' => $item->disponibilidade === 'exclusivo para uso local',
+                            ])>
+                                {{ $item->disponibilidade === 'disponivel' ? 'Disponível' : 'Uso local' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span @class([
+                                'status-badge',
+                                'bg-emerald-100 text-emerald-800' => $item->ativo === 'ativo',
+                                'bg-amber-100 text-amber-800' => $item->ativo === 'manutenção',
+                                'bg-red-100 text-red-700' => $item->ativo === 'inativo',
+                            ])>
+                                {{ $item->ativo === 'manutenção' ? 'Manutenção' : ucfirst($item->ativo) }}
+                            </span>
+                        </td>
+                        <td class="whitespace-nowrap text-xs !text-gray-500">{{ $item->updated_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                        <td>
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('inventario.edit', $item) }}" class="secondary-button px-3 py-1 text-xs">
+                                    Editar
+                                </a>
+                                <button
+                                    type="button"
+                                    wire:click="confirmDelete({{ $item->id }})"
+                                    class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+                                >
+                                    Excluir
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        @if ($this->itens->isEmpty())
+            <div class="empty-state">Nenhum item encontrado.</div>
+        @endif
+    </div>
+
+    <x-confirm-modal
+        :show="$showDeleteModal"
+        title="Confirmar exclusão"
+        :message="'Tem certeza que deseja excluir o item ' . $itemNameToDelete . '?'"
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        confirmAction="deleteItem"
+        cancelAction="cancelDelete"
+    />
+</div>

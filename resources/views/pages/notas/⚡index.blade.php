@@ -220,68 +220,129 @@ new #[Layout('layouts.app')] class extends Component
 };
 ?>
 
-<div class="min-h-screen w-full bg-[#f5f7f6] px-5 py-7 lg:px-8">
-    <div class="w-full space-y-6">
-        <div class="border-b border-gray-200 bg-white px-5 py-5 sm:px-6">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-    
-                    <h1 class="mt-1 text-xl font-semibold tracking-tight text-gray-900">Notas fiscais</h1></div>
-                @can('manage-monitors')<button wire:click="abrirCadastro" class="inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-ifg-700"><span class="text-lg leading-none">+</span> Nova nota fiscal</button>@endcan
-            </div>
-            <div class="mt-5 flex flex-wrap gap-2">
-                <button wire:click="$set('statusFiltro', 'todas')" class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700">Todas: {{ NotaFiscal::count() }}</button>
-                <button wire:click="$set('statusFiltro', 'ativa')" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">Ativas: {{ NotaFiscal::where('status', 'ativa')->count() }}</button>
-                <button wire:click="$set('statusFiltro', 'arquivada')" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">Arquivadas: {{ NotaFiscal::where('status', 'arquivada')->count() }}</button>
-                <input wire:model.live="search" type="search" placeholder="Buscar por número, fornecedor ou chave" class="min-w-64 flex-1 rounded-lg border-gray-200 px-3 py-2 text-xs focus:border-ifg-500 focus:ring-ifg-500">
-            </div>
+<div class="page-stack-sm">
+    <div class="page-actions">
+        <div class="filter-group">
+            <button type="button" wire:click="$set('statusFiltro', 'todas')" @class(['filter-button', 'is-active' => $statusFiltro === 'todas'])>Todas: {{ NotaFiscal::count() }}</button>
+            <button type="button" wire:click="$set('statusFiltro', 'ativa')" @class(['filter-button', 'is-active' => $statusFiltro === 'ativa'])>Ativas: {{ NotaFiscal::where('status', 'ativa')->count() }}</button>
+            <button type="button" wire:click="$set('statusFiltro', 'arquivada')" @class(['filter-button', 'is-active' => $statusFiltro === 'arquivada'])>Arquivadas: {{ NotaFiscal::where('status', 'arquivada')->count() }}</button>
         </div>
-
-        @if (session('success')) <div class="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div> @endif
-        @if (session('error')) <div class="border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session('error') }}</div> @endif
-        @if ($this->notificacoes()->isNotEmpty())
-            <div class="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Alertas recentes:</strong> {{ $this->notificacoes()->first()->mensagem }}</div>
-        @endif
-
-        <div class="overflow-hidden border-y border-gray-200 bg-white">
-            @if ($this->notas()->isEmpty()) <div class="px-5 py-10 text-center text-sm text-slate-500">Nenhuma nota fiscal encontrada.</div>
-            @else <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-100 text-left text-sm"><thead class="bg-gray-50 text-xs uppercase tracking-[0.16em] text-gray-500"><tr><th class="px-4 py-3 font-medium">Nota</th><th class="px-4 py-3 font-medium">Fornecedor</th><th class="px-4 py-3 font-medium">Emissão</th><th class="px-4 py-3 font-medium">Valor</th><th class="px-4 py-3 font-medium">Expiração</th><th class="px-4 py-3 font-medium">Status</th><th class="px-4 py-3 font-medium">Itens</th><th class="px-4 py-3 font-medium">Ações</th></tr></thead><tbody class="divide-y divide-gray-50">
-                    @foreach ($this->notas() as $nota)
-                        <tr wire:key="nota-{{ $nota->id }}" @class(['bg-slate-50/70 hover:bg-slate-100' => $nota->status === 'arquivada', 'hover:bg-gray-50' => $nota->status === 'ativa'])>
-                            <td class="max-w-[14rem] px-4 py-3 font-medium text-gray-900">
-                                <div class="truncate" title="{{ $nota->numero ?: '#'.$nota->id }}">{{ $nota->numero ?: '#'.$nota->id }}</div>
-                                <div class="max-w-[14rem] break-all text-xs font-normal text-gray-500" title="{{ $nota->chave_acesso ?: 'Cadastro manual' }}">{{ $nota->chave_acesso ?: 'Cadastro manual' }}</div>
-                            </td>
-                            <td class="max-w-[14rem] px-4 py-3"><div class="truncate" title="{{ $nota->fornecedor }}">{{ $nota->fornecedor }}</div></td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $nota->data_emissao->format('d/m/Y') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">R$ {{ number_format((float) $nota->valor, 2, ',', '.') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3"><span @class(['rounded-full px-2 py-1 text-xs font-semibold', 'bg-red-100 text-red-700' => $nota->data_expiracao->isPast(), 'bg-amber-100 text-amber-800' => $nota->proximaDoVencimento(), 'bg-emerald-100 text-emerald-700' => ! $nota->data_expiracao->isPast() && ! $nota->proximaDoVencimento()])>{{ $nota->data_expiracao->format('d/m/Y') }}</span></td>
-                            <td class="whitespace-nowrap px-4 py-3"><span @class(['rounded-full px-2 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-700' => $nota->status === 'ativa', 'bg-slate-200 text-slate-700' => $nota->status === 'arquivada'])>{{ $nota->status === 'ativa' ? 'Ativa' : 'Arquivada' }}</span></td>
-                            <td class="max-w-[12rem] px-4 py-3"><div class="truncate" title="{{ $nota->itens->pluck('nome')->join(', ') }}">{{ $nota->itens->count() ? $nota->itens->pluck('nome')->join(', ') : 'Nenhum' }}</div></td>
-                            <td class="px-4 py-3">@can('manage-monitors')<a href="{{ route('notas.show', $nota) }}" class="inline-flex rounded-lg bg-ifg-50 px-3 py-2 text-xs font-semibold text-ifg-700 transition hover:bg-ifg-100">Visualizar</a>@endcan</td>
-                        </tr>
-                    @endforeach
-            </tbody></table></div>@endif
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="relative">
+                <span class="sr-only">Buscar notas fiscais</span>
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                <input wire:model.live="search" type="search" placeholder="Buscar por número, fornecedor ou chave" class="app-search-input w-80">
+            </label>
+            @can('manage-monitors')
+                <button type="button" wire:click="abrirCadastro" class="primary-button">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                    Nova nota fiscal
+                </button>
+            @endcan
         </div>
     </div>
 
-    @if ($showForm)<div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 px-4 py-8"><div class="w-full max-w-4xl bg-white shadow-xl"><div class="flex items-center justify-between border-b px-6 py-4"><h2 class="text-lg font-semibold">{{ $editingId ? 'Editar nota fiscal' : 'Nova nota fiscal' }}</h2><button wire:click="fecharModais" class="text-2xl text-slate-400">&times;</button></div><form wire:submit="salvar" class="space-y-5 p-6"><div class="grid gap-4 md:grid-cols-2"><div><label class="text-xs font-semibold text-slate-600">Número da nota</label><input wire:model="numero" class="mt-1 w-full rounded-lg border-gray-300"></div><div><label class="text-xs font-semibold text-slate-600">Chave de acesso (44 dígitos)</label><input wire:model="chave_acesso" maxlength="44" class="mt-1 w-full rounded-lg border-gray-300">@error('chave_acesso')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="text-xs font-semibold text-slate-600">Fornecedor *</label><input wire:model="fornecedor" class="mt-1 w-full rounded-lg border-gray-300">@error('fornecedor')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div><div><label class="text-xs font-semibold text-slate-600">Valor *</label><input wire:model="valor" type="number" step="0.01" min="0" class="mt-1 w-full rounded-lg border-gray-300"></div><div><label class="text-xs font-semibold text-slate-600">Data de emissão *</label><input wire:model="data_emissao" type="date" class="mt-1 w-full rounded-lg border-gray-300"></div><div><label class="text-xs font-semibold text-slate-600">Status</label><select wire:model="status" class="mt-1 w-full rounded-lg border-gray-300"><option value="ativa">Ativa</option><option value="arquivada">Arquivada</option></select></div><div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Arquivo ou imagem (JPG, PNG ou PDF)</label><input wire:model="arquivo" type="file" accept=".jpg,.jpeg,.png,.pdf" class="mt-1 w-full rounded-lg border-gray-300">@error('arquivo')<p class="text-xs text-red-600">{{ $message }}</p>@enderror</div><div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Itens do inventário vinculados</label><div class="mt-2 grid max-h-40 gap-2 overflow-y-auto rounded-lg border border-gray-200 p-3 sm:grid-cols-2">@foreach ($this->itensDisponiveis() as $item)<label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="itemIds" value="{{ $item->id }}">{{ $item->nome }} <span class="text-xs text-slate-400">{{ $item->patrimonio }}</span></label>@endforeach</div></div><div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Observações</label><textarea wire:model="observacoes" rows="3" class="mt-1 w-full rounded-lg border-gray-300"></textarea></div></div><div class="flex justify-end gap-3 border-t pt-4"><button type="button" wire:click="fecharModais" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Cancelar</button><button class="rounded-lg bg-ifg-600 px-4 py-2 text-sm font-semibold text-white">Salvar nota fiscal</button></div></form></div></div>@endif
+    @if (session('success')) <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div> @endif
+    @if (session('error')) <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session('error') }}</div> @endif
+    @if ($this->notificacoes()->isNotEmpty())
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong class="font-semibold">Alertas recentes:</strong> {{ $this->notificacoes()->first()->mensagem }}</div>
+    @endif
 
-    @if ($showHistory)<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4"><div class="w-full max-w-2xl bg-white shadow-xl"><div class="flex items-center justify-between border-b px-6 py-4"><h2 class="text-lg font-semibold">Histórico da nota fiscal</h2><button wire:click="fecharModais" class="text-2xl text-slate-400">&times;</button></div><div class="max-h-96 divide-y overflow-y-auto px-6">@forelse ($this->historicoAtual() as $registro)<div class="py-4"><p class="text-sm font-semibold text-slate-900">Nota {{ $registro->acao }}</p><p class="mt-1 text-xs text-slate-500">{{ $registro->created_at->format('d/m/Y H:i') }} · {{ data_get($registro->dados, 'fornecedor') }}</p></div>@empty<p class="py-8 text-sm text-slate-500">Nenhum registro de auditoria.</p>@endforelse</div></div></div>@endif
+    <div class="data-table-card">
+        @if ($this->notas()->isEmpty())
+            <div class="empty-state">Nenhuma nota fiscal encontrada.</div>
+        @else
+            <table class="data-table">
+                <thead>
+                    <tr><th>Nota</th><th>Fornecedor</th><th>Emissão</th><th>Valor</th><th>Expiração</th><th>Status</th><th>Itens</th><th class="text-right">Ações</th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($this->notas() as $nota)
+                        <tr wire:key="nota-{{ $nota->id }}" @class(['opacity-75' => $nota->status === 'arquivada'])>
+                            <td class="max-w-[14rem]">
+                                <div class="truncate font-medium text-gray-900" title="{{ $nota->numero ?: '#'.$nota->id }}">{{ $nota->numero ?: '#'.$nota->id }}</div>
+                                <div class="mt-0.5 max-w-[14rem] break-all font-mono text-xs text-gray-500" title="{{ $nota->chave_acesso ?: 'Cadastro manual' }}">{{ $nota->chave_acesso ?: 'Cadastro manual' }}</div>
+                            </td>
+                            <td class="max-w-[14rem]"><div class="truncate" title="{{ $nota->fornecedor }}">{{ $nota->fornecedor }}</div></td>
+                            <td class="whitespace-nowrap font-mono text-xs">{{ $nota->data_emissao->format('d/m/Y') }}</td>
+                            <td class="whitespace-nowrap font-mono text-xs text-gray-900">R$ {{ number_format((float) $nota->valor, 2, ',', '.') }}</td>
+                            <td class="whitespace-nowrap"><span @class(['status-badge font-mono', 'bg-red-100 text-red-700' => $nota->data_expiracao->isPast(), 'bg-amber-100 text-amber-800' => $nota->proximaDoVencimento(), 'bg-emerald-100 text-emerald-800' => ! $nota->data_expiracao->isPast() && ! $nota->proximaDoVencimento()])>{{ $nota->data_expiracao->format('d/m/Y') }}</span></td>
+                            <td class="whitespace-nowrap"><span @class(['status-badge', 'bg-emerald-100 text-emerald-800' => $nota->status === 'ativa', 'bg-gray-100 text-gray-700' => $nota->status === 'arquivada'])>{{ $nota->status === 'ativa' ? 'Ativa' : 'Arquivada' }}</span></td>
+                            <td class="max-w-[12rem] text-xs"><div class="truncate" title="{{ $nota->itens->pluck('nome')->join(', ') }}">{{ $nota->itens->count() ? $nota->itens->pluck('nome')->join(', ') : 'Nenhum' }}</div></td>
+                            <td class="text-right">@can('manage-monitors')<a href="{{ route('notas.show', $nota) }}" class="text-xs font-semibold text-ifg-700 transition-colors hover:text-ifg-600">Visualizar</a>@endcan</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+
+    @if ($showForm)
+        <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-gray-950/40 px-4 py-8">
+            <div class="w-full max-w-4xl rounded-xl border border-gray-200 bg-white shadow-xl">
+                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                    <h2 class="card-title">{{ $editingId ? 'Editar nota fiscal' : 'Nova nota fiscal' }}</h2>
+                    <button type="button" wire:click="fecharModais" class="app-icon-button" aria-label="Fechar"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <form wire:submit="salvar" class="space-y-5 p-6">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div><label class="form-label">Número da nota</label><input wire:model="numero" class="form-input"></div>
+                        <div><label class="form-label">Chave de acesso (44 dígitos)</label><input wire:model="chave_acesso" maxlength="44" class="form-input font-mono">@error('chave_acesso')<p class="form-error">{{ $message }}</p>@enderror</div>
+                        <div><label class="form-label">Fornecedor *</label><input wire:model="fornecedor" class="form-input">@error('fornecedor')<p class="form-error">{{ $message }}</p>@enderror</div>
+                        <div><label class="form-label">Valor *</label><input wire:model="valor" type="number" step="0.01" min="0" class="form-input"></div>
+                        <div><label class="form-label">Data de emissão *</label><input wire:model="data_emissao" type="date" class="form-input"></div>
+                        <div><label class="form-label">Status</label><select wire:model="status" class="form-input"><option value="ativa">Ativa</option><option value="arquivada">Arquivada</option></select></div>
+                        <div class="md:col-span-2"><label class="form-label">Arquivo ou imagem (JPG, PNG ou PDF)</label><input wire:model="arquivo" type="file" accept=".jpg,.jpeg,.png,.pdf" class="block w-full rounded-lg border border-gray-200 bg-white text-xs text-gray-600 file:mr-3 file:border-0 file:bg-ifg-50 file:px-3 file:py-2 file:text-xs file:font-medium file:text-ifg-700">@error('arquivo')<p class="form-error">{{ $message }}</p>@enderror</div>
+                        <div class="md:col-span-2">
+                            <label class="form-label">Itens do inventário vinculados</label>
+                            <div class="grid max-h-40 gap-2 overflow-y-auto rounded-lg border border-gray-200 p-3 sm:grid-cols-2">
+                                @foreach ($this->itensDisponiveis() as $item)
+                                    <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="itemIds" value="{{ $item->id }}" class="rounded border-gray-300 text-ifg-600 focus:ring-ifg-500">{{ $item->nome }} <span class="font-mono text-xs text-gray-400">{{ $item->patrimonio }}</span></label>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="md:col-span-2"><label class="form-label">Observações</label><textarea wire:model="observacoes" rows="3" class="form-input"></textarea></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" wire:click="fecharModais" class="secondary-button py-2">Cancelar</button>
+                        <button class="primary-button py-2">Salvar nota fiscal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($showHistory)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 px-4">
+            <div class="w-full max-w-2xl rounded-xl border border-gray-200 bg-white shadow-xl">
+                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                    <h2 class="card-title">Histórico da nota fiscal</h2>
+                    <button type="button" wire:click="fecharModais" class="app-icon-button" aria-label="Fechar"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="max-h-96 divide-y divide-gray-100 overflow-y-auto px-6">
+                    @forelse ($this->historicoAtual() as $registro)
+                        <div class="py-4"><p class="text-sm font-semibold text-gray-900">Nota {{ $registro->acao }}</p><p class="mt-1 text-xs text-gray-500">{{ $registro->created_at->format('d/m/Y H:i') }} · {{ data_get($registro->dados, 'fornecedor') }}</p></div>
+                    @empty
+                        <p class="empty-state">Nenhum registro de auditoria.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($viewingId && $this->notaVisualizada())
         @php($notaVisualizada = $this->notaVisualizada())
         @php($arquivoUrl = route('notas.arquivo', $notaVisualizada))
         @php($extensao = strtolower(pathinfo($notaVisualizada->caminho_arquivo, PATHINFO_EXTENSION)))
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 px-4 py-6">
-            <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden bg-white shadow-xl">
-                <div class="flex items-center justify-between gap-4 border-b px-5 py-4">
-                    <div class="min-w-0"><h2 class="truncate text-lg font-semibold text-slate-900">{{ $notaVisualizada->numero ?: 'Nota fiscal #'.$notaVisualizada->id }}</h2><p class="truncate text-xs text-slate-500">{{ $notaVisualizada->fornecedor }}</p></div>
-                    <div class="flex shrink-0 items-center gap-3"><a href="{{ $arquivoUrl }}" target="_blank" rel="noopener" class="text-xs font-semibold text-ifg-700">Abrir em nova aba</a><button wire:click="fecharModais" class="text-2xl text-slate-400">&times;</button></div>
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 px-4 py-6">
+            <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                <div class="flex items-center justify-between gap-4 border-b border-gray-100 px-5 py-4">
+                    <div class="min-w-0"><h2 class="truncate card-title">{{ $notaVisualizada->numero ?: 'Nota fiscal #'.$notaVisualizada->id }}</h2><p class="truncate text-xs text-gray-500">{{ $notaVisualizada->fornecedor }}</p></div>
+                    <div class="flex shrink-0 items-center gap-3"><a href="{{ $arquivoUrl }}" target="_blank" rel="noopener" class="card-link">Abrir em nova aba</a><button type="button" wire:click="fecharModais" class="app-icon-button" aria-label="Fechar"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
                 </div>
-                <div class="min-h-[20rem] overflow-auto bg-slate-100 p-4">
+                <div class="min-h-[20rem] overflow-auto bg-gray-50 p-4">
                     @if ($extensao === 'pdf')
-                        <iframe src="{{ $arquivoUrl }}" title="Nota fiscal em PDF" class="h-[65vh] min-h-[28rem] w-full bg-white"></iframe>
+                        <iframe src="{{ $arquivoUrl }}" title="Nota fiscal em PDF" class="h-[65vh] min-h-[28rem] w-full rounded-lg bg-white"></iframe>
                     @else
                         <img src="{{ $arquivoUrl }}" alt="Arquivo da nota fiscal {{ $notaVisualizada->numero ?: $notaVisualizada->id }}" class="mx-auto max-h-[65vh] max-w-full object-contain">
                     @endif

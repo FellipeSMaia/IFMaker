@@ -15,15 +15,16 @@ new class extends Component
 };
 ?>
 
-<div class="w-full sm:w-56">
-    <div class="relative">
-        <input
-            id="inventory-search"
-            type="search"
-            wire:model.live.debounce.300ms="search"
-            placeholder="Buscar..."
-            aria-label="Buscar item por nome ou patrimônio"
-            class="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 pr-9 text-xs text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-ifg-500 focus:bg-white focus:ring-2 focus:ring-ifg-500/20"
-        />
-    </div>
-</div>
+<label class="app-search">
+    <span class="sr-only">Buscar item por nome ou patrimônio</span>
+    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+    </svg>
+    <input
+        id="inventory-search"
+        type="search"
+        wire:model.live.debounce.300ms="search"
+        placeholder="Buscar..."
+        class="app-search-input"
+    />
+</label>

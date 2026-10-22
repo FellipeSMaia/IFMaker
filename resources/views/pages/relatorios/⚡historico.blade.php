@@ -79,7 +79,7 @@ new class extends Component
 };
 ?>
 
-<div class="mx-auto max-w-5xl space-y-6 p-6">
+<div class="space-y-6">
 
     <div>
         <div class="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-emerald-700">

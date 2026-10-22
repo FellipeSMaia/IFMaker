@@ -114,176 +114,233 @@ new #[Layout('layouts.public')] class extends Component
 };
 ?>
 
-<div class="min-h-screen bg-[#f5f7f6] px-4 py-8 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-7xl space-y-8">
-        
-        <section class="text-center md:text-left border-b border-slate-200 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.24em] text-emerald-600">IFMAKER URUAÇU</p>
-                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Mural de Conquistas & Eventos</h1>
-                <p class="mt-2 text-sm leading-6 text-slate-600">Acompanhe as vitórias, treinamentos e a programação do laboratório de robótica.</p>
-            </div>
-            
-            <div class="flex flex-col sm:flex-row w-full md:w-auto gap-2">
-                <select wire:model.live="tipo" class="w-full sm:w-40 rounded-lg border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 focus:border-emerald-500 focus:ring-emerald-500 outline-none">
-                    <option value="todos">Todos os eventos</option>
-                    <option value="treinamento">Treinamentos</option>
-                    <option value="reserva">Reservas</option>
-                    <option value="manutencao">Manutenções</option>
-                    <option value="inventario">Inventários</option>
-                </select>
-                <input wire:model.live.debounce.300ms="search" type="search" placeholder="Buscar no mural..." class="w-full sm:w-64 rounded-lg border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-emerald-500 outline-none">
-            </div>
-        </section>
+@php
+    $imagemPadrao = 'https://images.unsplash.com/photo-1581092333322-31d2fd38a35e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1400';
+    $meses = ['01' => 'JAN', '02' => 'FEV', '03' => 'MAR', '04' => 'ABR', '05' => 'MAI', '06' => 'JUN', '07' => 'JUL', '08' => 'AGO', '09' => 'SET', '10' => 'OUT', '11' => 'NOV', '12' => 'DEZ'];
+    $eventosFuturos = $this->eventosFuturos;
+    $destaque = $eventosFuturos->first();
+    $demaisEventos = $eventosFuturos->slice(1);
+@endphp
 
-        <div class="grid gap-8 lg:grid-cols-3">
-            
- 
-            <div wire:poll.8s="proximaConquista" class="lg:col-span-2 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">🏆</span>
-                        Conquistas Recentes
-                    </h2>
-                    
-                    <div class="inline-flex gap-1">
-                        <button wire:click="conquistaAnterior" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
-                            &larr;
-                        </button>
-                        <button wire:click="proximaConquista" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
-                            &rarr;
-                        </button>
-                    </div>
+<div>
+    <section class="relative isolate overflow-hidden bg-ifg-950">
+        <img
+            src="{{ $imagemPadrao }}"
+            alt="Estudantes desenvolvendo um projeto colaborativo de tecnologia"
+            class="absolute inset-0 h-full w-full object-cover object-center opacity-55"
+        >
+        <div class="absolute inset-0 bg-gradient-to-r from-ifg-950 via-ifg-950/90 to-ifg-950/25"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-ifg-950/80 via-transparent to-transparent"></div>
+
+        <div class="relative mx-auto flex min-h-[480px] max-w-7xl items-end px-5 pb-16 pt-24 lg:px-8 lg:pb-20">
+            <div class="max-w-3xl">
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-ifg-100 backdrop-blur-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-ifg-300"></span>
+                    IFMaker Uruaçu
+                </div>
+                <h1 class="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    Mural de Conquistas &amp; Eventos
+                </h1>
+                <p class="mt-6 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+                    Acompanhe as vitórias, treinamentos e a programação do laboratório de robótica.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="#proximos" class="inline-flex items-center gap-2 rounded-lg bg-ifg-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-black/15 transition hover:bg-ifg-400">
+                        Ver próximos eventos
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" /></svg>
+                    </a>
+                    <a href="#conquistas" class="rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/15">Ver conquistas</a>
+                </div>
+            </div>
+        </div>
+        <a href="https://unsplash.com/@thisisengineering" target="_blank" rel="noreferrer" class="absolute bottom-5 right-6 text-[10px] text-white/45 transition hover:text-white/80">Foto: ThisisEngineering / Unsplash</a>
+    </section>
+
+    {{-- Próximos eventos --}}
+    <section id="proximos" class="scroll-mt-24 py-20 lg:py-28">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8">
+            <div class="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-ifg-700">Reserve na agenda</span>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">Próximos eventos</h2>
+                    <p class="mt-3 max-w-xl text-sm leading-relaxed text-gray-500">Atividades abertas para estudantes, servidores e toda a comunidade.</p>
                 </div>
 
-                @php $conquistaAtiva = $this->conquistas[$conquistaAtivaIndex] @endphp
-                <article class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md transition duration-300">
-                    <div class="relative h-64 sm:h-96 w-full overflow-hidden bg-slate-900 flex items-center justify-center">
-                        
-                        @if($conquistaAtiva->imagem)
-                            <a href="{{ $this->imagem($conquistaAtiva->imagem) }}" target="_blank" rel="noopener" class="group h-full w-full flex items-center justify-center" title="Clique para ampliar">
-                                <img src="{{ $this->imagem($conquistaAtiva->imagem) }}" 
-                                    alt="{{ $conquistaAtiva->titulo }}" 
-                                    class="max-h-full max-w-full object-contain transition-transform duration-300 ease-in-out group-hover:scale-105">
-                            </a>
-                        @else
-                            <div class="h-full w-full bg-emerald-900 opacity-80 flex items-center justify-center text-emerald-700 text-6xl">🏆</div>
-                        @endif
-                        
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent pointer-events-none"></div>
-                        
-                        <div class="absolute top-4 right-4 flex gap-1.5 z-10">
-                            @foreach($this->conquistas as $index => $item)
-                                <span class="h-2 w-2 rounded-full transition-all {{ $index === $conquistaAtivaIndex ? 'bg-emerald-400 w-4' : 'bg-white/50' }}"></span>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="p-6 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/10">Reconhecimento</span>
-                            
-                            @if(!empty($conquistaAtiva->link))
-                                <a href="{{ $conquistaAtiva->link }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-200">
-                                    Acessar Link ↗
-                                </a>
-                            @endif
-                        </div>
-                        
-                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900">{{ $conquistaAtiva->titulo }}</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">{{ $conquistaAtiva->descricao }}</p>
-                    </div>
-                </article>
+                <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+                    <select wire:model.live="tipo" aria-label="Filtrar por tipo de evento" class="w-full rounded-lg border-gray-200 bg-white px-3 py-2.5 text-xs font-medium text-gray-700 focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20 sm:w-44">
+                        <option value="todos">Todos os eventos</option>
+                        <option value="treinamento">Treinamentos</option>
+                        <option value="reserva">Reservas</option>
+                        <option value="manutencao">Manutenções</option>
+                        <option value="inventario">Inventários</option>
+                    </select>
+                    <label class="relative w-full sm:w-64">
+                        <span class="sr-only">Buscar no mural</span>
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                        <input wire:model.live.debounce.300ms="search" type="search" placeholder="Buscar no mural..." class="w-full rounded-lg border-gray-200 bg-white py-2.5 pl-9 pr-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
+                    </label>
+                </div>
             </div>
 
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">📅</span>
-                        Mural da Agenda
-                    </h2>
-                </div>
-
-                <div class="space-y-4">
-                    @forelse($this->eventosFuturos as $evento)
-                        <article wire:key="evento-futuro-{{ $evento->id }}" class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md transition">
-                            <div class="flex items-start justify-between gap-2">
-                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                                    {{ $this->tipoLabel($evento->tipo) }}
-                                </span>
-                                <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase {{ $this->statusClasses($evento->status) }}">
-                                    {{ $this->statusLabel($evento->status) }}
-                                </span>
-                            </div>
-
-                            <div>
-                                <h3 class="text-sm font-bold text-slate-900 hover:text-emerald-700 transition">{{ $evento->titulo }}</h3>
-                                @if($evento->subtitulo)
-                                    <p class="text-xs text-slate-500 mt-0.5">{{ $evento->subtitulo }}</p>
-                                @endif
-                            </div>
-
-                            <p class="line-clamp-2 text-xs text-slate-600 leading-relaxed">{{ $evento->descricao ?: 'Não perca esta oportunidade de participar desta atividade no IFMaker.' }}</p>
-
-                            <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                                <div class="space-y-0.5">
-                                    <p class="font-medium text-slate-700 flex items-center gap-1">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                                        {{ $evento->data_inicio->format('d/m/Y à\s H:i') }}
-                                    </p>
-                                    <p class="flex items-center gap-1">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-                                        {{ $evento->local ?: 'Local a definir' }}
-                                    </p>
+            @if ($destaque)
+                <div @class(['grid gap-5', 'lg:grid-cols-[1.4fr_.6fr]' => $demaisEventos->isNotEmpty()])>
+                    <article wire:key="evento-destaque-{{ $destaque->id }}" class="group relative min-h-[460px] overflow-hidden rounded-3xl bg-ifg-950 shadow-sm">
+                        <img src="{{ $this->imagem($destaque->imagem_capa) ?? $imagemPadrao }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-65 transition duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-ifg-950 via-ifg-950/55 to-transparent"></div>
+                        <div class="relative flex h-full min-h-[460px] flex-col justify-between p-6 sm:p-8">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">{{ $this->tipoLabel($destaque->tipo) }}</span>
+                                    <span class="rounded-full border px-3 py-1.5 text-xs font-semibold {{ $this->statusClasses($destaque->status) }}">{{ $this->statusLabel($destaque->status) }}</span>
                                 </div>
-                                
-                                @if($evento->link_externo)
-                                    <a href="{{ $evento->link_externo }}" target="_blank" rel="noopener" class="font-semibold text-emerald-600 hover:text-emerald-800 hover:underline flex items-center gap-0.5">
-                                        Site ↗
+                                <div class="rounded-2xl bg-white p-3 text-center shadow-lg">
+                                    <strong class="block font-mono text-2xl leading-none text-ifg-800">{{ $destaque->data_inicio->format('d') }}</strong>
+                                    <span class="mt-1 block text-[10px] font-bold tracking-widest text-ifg-700">{{ $meses[$destaque->data_inicio->format('m')] }}</span>
+                                </div>
+                            </div>
+                            <div class="max-w-2xl text-white">
+                                <div class="mb-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/70">
+                                    <span>{{ $destaque->data_inicio->format('d/m/Y \à\s H:i') }}</span>
+                                    <span>{{ $destaque->local ?: 'Local a definir' }}</span>
+                                </div>
+                                <h3 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $destaque->titulo }}</h3>
+                                @if ($destaque->subtitulo)
+                                    <p class="mt-1 text-sm font-medium text-ifg-100">{{ $destaque->subtitulo }}</p>
+                                @endif
+                                <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/70">{{ $destaque->descricao ?: 'Não perca esta oportunidade de participar desta atividade no IFMaker.' }}</p>
+                                @if ($destaque->link_externo)
+                                    <a href="{{ $destaque->link_externo }}" target="_blank" rel="noreferrer" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ifg-800 transition hover:bg-ifg-50">
+                                        Ver evento e participar
+                                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5H19.5V10.5M19 5 10 14M19.5 13.5v4.25A1.75 1.75 0 0 1 17.75 19.5H6.25A1.75 1.75 0 0 1 4.5 17.75V6.25A1.75 1.75 0 0 1 6.25 4.5h4.25" /></svg>
                                     </a>
                                 @endif
                             </div>
-                        </article>
-                    @empty
-                        <div class="rounded-xl border border-dashed border-slate-300 bg-white py-12 text-center px-4">
-                            <p class="text-xs text-slate-500">Nenhum evento agendado ou acontecendo no momento.</p>
                         </div>
-                    @endforelse
+                    </article>
+
+                    @if ($demaisEventos->isNotEmpty())
+                        <div class="grid content-start gap-5">
+                            @foreach ($demaisEventos as $evento)
+                                <article wire:key="evento-futuro-{{ $evento->id }}" class="group flex min-h-40 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                                    <div class="relative w-28 shrink-0 overflow-hidden sm:w-36">
+                                        <img src="{{ $this->imagem($evento->imagem_capa) ?? $imagemPadrao }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                                    </div>
+                                    <div class="flex min-w-0 flex-1 flex-col p-4">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <span class="text-xs font-semibold text-ifg-700">{{ $this->tipoLabel($evento->tipo) }}</span>
+                                            <div class="shrink-0 text-right">
+                                                <strong class="font-mono text-xl text-gray-950">{{ $evento->data_inicio->format('d') }}</strong>
+                                                <span class="ml-1 text-[10px] font-bold text-gray-500">{{ $meses[$evento->data_inicio->format('m')] }}</span>
+                                            </div>
+                                        </div>
+                                        <h3 class="mt-2 text-base font-bold leading-snug text-gray-950">{{ $evento->titulo }}</h3>
+                                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500">{{ $evento->descricao ?: 'Não perca esta oportunidade de participar desta atividade no IFMaker.' }}</p>
+                                        <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+                                            <span class="truncate text-[11px] text-gray-500">{{ $evento->data_inicio->format('H:i') }} · {{ $evento->local ?: 'Local a definir' }}</span>
+                                            @if ($evento->link_externo)
+                                                <a href="{{ $evento->link_externo }}" target="_blank" rel="noreferrer" class="shrink-0 text-xs font-semibold text-ifg-700 hover:text-ifg-600">Saiba mais →</a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @else
+                <div class="rounded-2xl border border-dashed border-gray-300 bg-white py-16 text-center text-sm text-gray-500">
+                    Nenhum evento agendado ou acontecendo no momento.
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- Conquistas --}}
+    @php($conquistaAtiva = $this->conquistas[$conquistaAtivaIndex])
+    <section id="conquistas" class="scroll-mt-20 border-y border-gray-200 bg-white py-20 lg:py-28">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8">
+            <div class="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-ifg-700">Reconhecimentos</span>
+                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">Conquistas Recentes</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-gray-500">Vitórias e reconhecimentos que transformaram curiosidade em experiências compartilhadas.</p>
+                </div>
+                <div class="inline-flex gap-2">
+                    <button type="button" wire:click="conquistaAnterior" class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:border-ifg-300 hover:text-ifg-700" aria-label="Conquista anterior">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button type="button" wire:click="proximaConquista" class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition hover:border-ifg-300 hover:text-ifg-700" aria-label="Próxima conquista">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
                 </div>
             </div>
 
-        </div>
-
-        <section class="border-t border-slate-200 pt-8 space-y-4">
-            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600">📜</span>
-                Histórico
-            </h2>
-
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @forelse($this->eventosPassados as $evento)
-                    <article wire:key="evento-passado-{{ $evento->id }}" class="flex items-center gap-4 rounded-xl border border-slate-100 bg-white p-3 shadow-sm hover:shadow-md transition">
-                        <div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                            @if ($this->imagem($evento->imagem_capa))
-                                <img src="{{ $this->imagem($evento->imagem_capa) }}" alt="{{ $evento->titulo }}" class="h-full w-full object-cover">
-                            @else
-                                <div class="flex h-full items-center justify-center bg-emerald-50 text-[14px] font-bold text-emerald-700">IF</div>
-                            @endif
+            <article wire:poll.8s="proximaConquista" class="grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm lg:grid-cols-[1.2fr_.8fr]">
+                <div class="relative flex h-72 items-center justify-center overflow-hidden bg-ifg-950 sm:h-96">
+                    @if ($conquistaAtiva->imagem)
+                        <a href="{{ $this->imagem($conquistaAtiva->imagem) }}" target="_blank" rel="noopener" class="group flex h-full w-full items-center justify-center" title="Clique para ampliar">
+                            <img src="{{ $this->imagem($conquistaAtiva->imagem) }}" alt="{{ $conquistaAtiva->titulo }}" class="max-h-full max-w-full object-contain transition duration-500 group-hover:scale-105">
+                        </a>
+                    @else
+                        <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-ifg-800 to-ifg-950 text-ifg-300">
+                            <svg class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" /></svg>
                         </div>
+                    @endif
+                    <div class="absolute right-4 top-4 z-10 flex gap-1.5">
+                        @foreach ($this->conquistas as $index => $item)
+                            <span class="h-2 rounded-full transition-all {{ $index === $conquistaAtivaIndex ? 'w-5 bg-ifg-300' : 'w-2 bg-white/50' }}"></span>
+                        @endforeach
+                    </div>
+                </div>
 
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[10px] font-semibold text-emerald-600 uppercase">{{ $evento->data_inicio->format('d/m/Y') }}</p>
-                            <h3 class="text-xs font-bold text-slate-900 truncate mt-0.5">{{ $evento->titulo }}</h3>
-                            <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{{ $evento->descricao ?: 'Atividade concluída com sucesso.' }}</p>
+                <div class="flex flex-col justify-center p-6 sm:p-8">
+                    <span class="w-fit rounded-full bg-ifg-50 px-3 py-1 text-[11px] font-semibold text-ifg-800">Reconhecimento</span>
+                    <h3 class="mt-4 text-2xl font-bold leading-snug tracking-tight text-gray-950">{{ $conquistaAtiva->titulo }}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-gray-500">{{ $conquistaAtiva->descricao }}</p>
+                    @if (! empty($conquistaAtiva->link))
+                        <a href="{{ $conquistaAtiva->link }}" target="_blank" rel="noopener" class="mt-6 inline-flex w-fit items-center gap-2 rounded-lg bg-ifg-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ifg-600">
+                            Acessar link
+                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5H19.5V10.5M19 5 10 14M19.5 13.5v4.25A1.75 1.75 0 0 1 17.75 19.5H6.25A1.75 1.75 0 0 1 4.5 17.75V6.25A1.75 1.75 0 0 1 6.25 4.5h4.25" /></svg>
+                        </a>
+                    @endif
+                </div>
+            </article>
+        </div>
+    </section>
+
+    {{-- Histórico --}}
+    <section id="historico" class="scroll-mt-20 py-20 lg:py-28">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8">
+            <div class="max-w-2xl">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-ifg-700">Memórias do IFMaker</span>
+                <h2 class="mt-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">O que já aconteceu por aqui</h2>
+                <p class="mt-3 text-sm leading-relaxed text-gray-500">Relembre encontros, oficinas e projetos que transformaram curiosidade em experiências compartilhadas.</p>
+            </div>
+
+            <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                @forelse ($this->eventosPassados as $evento)
+                    <article wire:key="evento-passado-{{ $evento->id }}" class="group">
+                        <div class="overflow-hidden rounded-2xl bg-gray-100">
+                            <div class="relative aspect-[4/3] overflow-hidden">
+                                <img src="{{ $this->imagem($evento->imagem_capa) ?? $imagemPadrao }}" alt="{{ $evento->titulo }}" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70"></div>
+                                <span class="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-ifg-800 backdrop-blur-sm">{{ $this->tipoLabel($evento->tipo) }}</span>
+                            </div>
+                        </div>
+                        <div class="px-1 pt-5">
+                            <div class="font-mono text-[11px] font-medium uppercase tracking-wide text-ifg-700">{{ $evento->data_inicio->format('d/m/Y') }}</div>
+                            <h3 class="mt-2 text-lg font-bold leading-snug text-gray-950 transition group-hover:text-ifg-700">{{ $evento->titulo }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-500">{{ $evento->descricao ?: 'Atividade concluída com sucesso.' }}</p>
+                            @if ($evento->link_externo)
+                                <a href="{{ $evento->link_externo }}" target="_blank" rel="noreferrer" class="mt-4 inline-block text-xs font-semibold text-ifg-700">Ver registro completo →</a>
+                            @endif
                         </div>
                     </article>
                 @empty
-                    <div class="col-span-full rounded-xl border border-dashed border-slate-200 bg-white py-8 text-center">
-                        <p class="text-xs text-slate-400">Nenhum evento passado registrado.</p>
-                    </div>
+                    <div class="col-span-full rounded-2xl border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500">Nenhum evento passado registrado.</div>
                 @endforelse
             </div>
-        </section>
-
-    </div>
+        </div>
+    </section>
 </div>

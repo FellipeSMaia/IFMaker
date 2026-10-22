@@ -147,71 +147,64 @@ new class extends Component
 };
 ?>
 
-<div class="min-h-screen w-full bg-[#f5f7f6] px-4 py-7 sm:px-6 lg:px-8">
-    <div class="w-full">
-        <div class="mb-6 flex flex-col gap-4 border-b border-gray-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="mt-2 text-2xl font-semibold text-gray-900">Monitores</h1>
-            </div>
-
-            <a href="{{ route('monitor.create') }}" class="inline-flex items-center justify-center rounded-lg bg-ifg-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ifg-700">
-                Cadastrar monitor
-            </a>
+<div class="page-stack-sm">
+    <div class="page-actions">
+        <div class="text-sm text-gray-500">
+            {{ $monitores->count() }} {{ $monitores->count() === 1 ? 'monitor encontrado' : 'monitores encontrados' }}
         </div>
+        <a href="{{ route('monitor.create') }}" class="primary-button">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Novo Monitor
+        </a>
+    </div>
 
-        @if (session('success'))
-            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <div class="overflow-hidden border-y border-gray-200 bg-white">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                    <thead class="bg-gray-50 text-xs uppercase tracking-[0.16em] text-gray-500">
-                        <tr>
-                            <th class="px-5 py-4 font-medium">Nome</th>
-                            <th class="px-5 py-4 font-medium">Matrícula</th>
-                            <th class="px-5 py-4 font-medium">E-mail</th>
-                            <th class="px-5 py-4 font-medium">Status</th>
-                            <th class="px-5 py-4 font-medium">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
-                        @forelse ($monitores as $monitor)
-                            <tr class="transition hover:bg-gray-50">
-                                <td class="px-5 py-4 font-medium text-gray-900">
-                                    <a href="{{ route('monitores.show', $monitor) }}" class="text-ifg-600 hover:text-ifg-700 hover:underline">
-                                        {{ $monitor->nome }}
-                                    </a>
-                                </td>
-                                <td class="px-5 py-4 font-mono text-xs text-gray-600">{{ $monitor->matricula }}</td>
-                                <td class="px-5 py-4 text-gray-600">{{ $monitor->email }}</td>
-                                <td class="px-5 py-4">
-                                    <span @class([
-                                        'inline-flex rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset',
-                                        'bg-emerald-50 text-emerald-700 ring-emerald-600/20' => $monitor->status,
-                                        'bg-slate-100 text-slate-700 ring-slate-400/20' => ! $monitor->status,
-                                    ])>
-                                        {{ $monitor->status ? 'Ativo' : 'Inativo' }}
-                                    </span>
-                                </td>
-                                <td class="px-5 py-4">
-                                    <a href="{{ route('monitores.show', $monitor) }}" class="inline-flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-ifg-200 hover:bg-ifg-50 hover:text-ifg-700">
-                                        Ver perfil
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-5 py-10 text-center text-sm text-slate-500">
-                                    Nenhum monitor cadastrado.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+    @if (session('success'))
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            {{ session('success') }}
         </div>
+    @endif
+
+    <div class="grid grid-cols-1 gap-3">
+        @forelse ($monitores as $monitor)
+            @php
+                $iniciais = collect(preg_split('/\s+/', trim(preg_replace('/^(Prof\.|Dr\.|Téc\.|Monitor)\s+/iu', '', $monitor->nome))))
+                    ->filter()
+                    ->take(2)
+                    ->map(fn ($parte) => mb_strtoupper(mb_substr($parte, 0, 1)))
+                    ->implode('');
+            @endphp
+            <div wire:key="monitor-{{ $monitor->id }}" class="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 transition-shadow hover:shadow-sm">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ifg-600 text-sm font-semibold text-white">
+                    {{ $iniciais }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <a href="{{ route('monitores.show', $monitor) }}" class="block truncate text-sm font-semibold text-gray-900 hover:text-ifg-700">
+                        {{ $monitor->nome }}
+                    </a>
+                    <div class="mt-0.5 truncate text-xs text-gray-500">{{ $monitor->email }}</div>
+                </div>
+                <div class="hidden w-48 shrink-0 font-mono text-xs text-gray-500 md:block">
+                    Matrícula: {{ $monitor->matricula }}
+                </div>
+                <span class="status-badge bg-blue-100 text-blue-800">Monitor</span>
+                <a href="{{ route('monitores.show', $monitor) }}" class="secondary-button hidden px-3 text-xs lg:inline-flex">
+                    Ver perfil
+                </a>
+                <span
+                    @class([
+                        'h-2 w-2 shrink-0 rounded-full',
+                        'bg-emerald-400' => $monitor->status,
+                        'bg-gray-300' => ! $monitor->status,
+                    ])
+                    title="{{ $monitor->status ? 'Ativo' : 'Inativo' }}"
+                ></span>
+            </div>
+        @empty
+            <div class="rounded-xl border border-gray-200 bg-white">
+                <div class="empty-state">Nenhum monitor cadastrado.</div>
+            </div>
+        @endforelse
     </div>
 </div>

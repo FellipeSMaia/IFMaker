@@ -131,35 +131,53 @@ new #[Layout('layouts.app')] class extends Component
 };
 ?>
 
-<div class="min-h-screen w-full bg-[#f5f7f6] px-5 py-7 lg:px-8">
+@php
+    $statIcons = [
+        'box' => 'm21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9',
+        'arrows' => 'M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5',
+        'users' => 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z',
+        'calendar' => 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5',
+    ];
+    $eventCardColors = [
+        'manutencao' => 'border-amber-200 bg-amber-100 text-amber-800',
+        'reserva' => 'border-blue-200 bg-blue-100 text-blue-800',
+        'treinamento' => 'border-purple-200 bg-purple-100 text-purple-800',
+        'inventario' => 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    ];
+    $eventAccents = [
+        'manutencao' => 'bg-amber-500',
+        'reserva' => 'bg-blue-500',
+        'treinamento' => 'bg-purple-500',
+        'inventario' => 'bg-emerald-600',
+    ];
+    $activityDots = ['loan' => 'bg-blue-500', 'return' => 'bg-emerald-500', 'alert' => 'bg-red-500', 'user' => 'bg-purple-500', 'event' => 'bg-amber-500'];
+@endphp
+
+<div class="page-stack">
+    {{-- KPIs --}}
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($stats as $stat)
             <article class="flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5">
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $stat['color'] }}">
-                    @if ($stat['icon'] === 'box')
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m21 8-9-5-9 5m18 0-9 5m9-5v8l-9 5m0-8L3 8m9 5v8M3 8v8l9 5"/></svg>
-                    @elseif ($stat['icon'] === 'arrows')
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 7h11m0 0-3-3m3 3-3 3M16 17H5m0 0 3 3m-3-3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    @elseif ($stat['icon'] === 'users')
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m9-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    @else
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6.75 3v2.25M17.25 3v2.25M3 9h18m-18 0v9.75A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V9M3 9V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5V9"/></svg>
-                    @endif
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $statIcons[$stat['icon']] ?? $statIcons['calendar'] }}" />
+                    </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="mb-1 text-xs font-medium text-gray-500">{{ $stat['label'] }}</p>
-                    <p class="mb-1 text-2xl font-bold leading-none text-gray-900">{{ $stat['value'] }}</p>
-                    <p class="text-xs text-gray-500">{{ $stat['sub'] }}</p>
+                    <div class="mb-1 text-xs font-medium text-gray-500">{{ $stat['label'] }}</div>
+                    <div class="mb-1 text-2xl font-bold leading-none text-gray-900">{{ $stat['value'] }}</div>
+                    <div class="text-xs text-gray-500">{{ $stat['sub'] }}</div>
                 </div>
             </article>
         @endforeach
     </section>
 
-    <section class="grid gap-4 lg:grid-cols-3">
-        <article class="rounded-xl border border-gray-200 bg-white p-5">
-            <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-900">Status do Inventário</h2>
-                <a href="{{ route('inventario') }}" class="text-xs font-medium text-ifg-600 hover:underline">Ver tudo</a>
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {{-- Status do inventário --}}
+        <article class="card">
+            <div class="card-heading">
+                <h2 class="card-title">Status do Inventário</h2>
+                <a href="{{ route('inventario') }}" class="card-link">Ver tudo</a>
             </div>
             <div class="mb-5 space-y-3">
                 @foreach ($inventoryStatus as $status)
@@ -171,13 +189,15 @@ new #[Layout('layouts.app')] class extends Component
                 @endforeach
             </div>
             <div class="border-t border-gray-100 pt-4">
-                <p class="mb-3 text-xs font-medium text-gray-500">Por categoria</p>
+                <div class="mb-3 text-xs font-medium text-gray-500">Por Categoria</div>
                 <div class="space-y-2.5">
                     @forelse ($categories as $category)
                         <div class="flex items-center gap-3">
-                            <span class="w-28 shrink-0 truncate text-xs text-gray-600">{{ $category['label'] }}</span>
-                            <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100"><span class="block h-full rounded-full bg-emerald-500" style="width: {{ $category['width'] }}%"></span></span>
-                            <span class="w-6 text-right font-mono text-xs text-gray-700">{{ $category['value'] }}</span>
+                            <div class="w-28 shrink-0 truncate text-xs text-gray-600">{{ $category['label'] }}</div>
+                            <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                                <div class="h-full rounded-full bg-emerald-500" style="width: {{ $category['width'] }}%"></div>
+                            </div>
+                            <div class="w-6 text-right font-mono text-xs text-gray-700">{{ $category['value'] }}</div>
                         </div>
                     @empty
                         <p class="text-xs text-gray-400">Nenhum item cadastrado.</p>
@@ -186,19 +206,20 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         </article>
 
-        <article class="rounded-xl border border-gray-200 bg-white p-5">
-            <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-900">Empréstimos Recentes</h2>
-                <a href="{{ route('emprestimos') }}" class="text-xs font-medium text-ifg-600 hover:underline">Ver tudo</a>
+        {{-- Empréstimos recentes --}}
+        <article class="card">
+            <div class="card-heading">
+                <h2 class="card-title">Empréstimos Recentes</h2>
+                <a href="{{ route('emprestimos') }}" class="card-link">Ver tudo</a>
             </div>
             <div class="space-y-3">
                 @forelse ($recentLoans as $loan)
                     @php($overdue = $this->isOverdue($loan))
                     <div class="flex items-start gap-3 border-b border-gray-50 py-2 last:border-0">
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-xs font-medium text-gray-900">{{ $loan->item?->nome ?? 'Item removido' }}</p>
-                            <p class="mt-0.5 truncate text-xs text-gray-500">{{ $loan->aluno_nome }}</p>
-                            <p class="mt-0.5 font-mono text-xs text-gray-400">Devolução: {{ $loan->data_devolucao?->format('d/m/Y') ?? 'A definir' }}</p>
+                            <div class="truncate text-xs font-medium text-gray-900">{{ $loan->item?->nome ?? 'Item removido' }}</div>
+                            <div class="mt-0.5 truncate text-xs text-gray-500">{{ $loan->aluno_nome }}</div>
+                            <div class="mt-0.5 font-mono text-xs text-gray-400">Vence: {{ $loan->data_devolucao?->format('d/m/Y') ?? 'A definir' }}</div>
                         </div>
                         <span class="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium {{ $overdue ? 'bg-red-100 text-red-700' : ($loan->status === 'devolvido' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800') }}">{{ $overdue ? 'Atrasado' : $this->loanStatusLabel($loan->status) }}</span>
                     </div>
@@ -208,13 +229,24 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         </article>
 
-        <article class="rounded-xl border border-gray-200 bg-white p-5">
-            <div class="mb-4 flex items-center justify-between"><h2 class="text-sm font-semibold text-gray-900">Atividade Recente</h2></div>
+        {{-- Atividade recente --}}
+        <article class="card">
+            <div class="card-heading">
+                <h2 class="card-title">Atividade Recente</h2>
+            </div>
             <div class="space-y-4">
                 @forelse ($recentActivity as $index => $activity)
                     <div class="flex gap-3">
-                        <div class="flex flex-col items-center"><span class="mt-1.5 h-2 w-2 rounded-full {{ ['loan' => 'bg-blue-500', 'return' => 'bg-emerald-500', 'alert' => 'bg-red-500'][$activity['type']] ?? 'bg-purple-500' }}"></span>@if ($index < count($recentActivity) - 1)<span class="mt-1 w-px flex-1 bg-gray-100"></span>@endif</div>
-                        <div class="min-w-0 pb-3"><p class="text-xs leading-snug text-gray-800">{{ $activity['text'] }}</p><p class="mt-0.5 text-xs text-gray-500">{{ $activity['user'] }} · {{ $activity['time'] }}</p></div>
+                        <div class="flex shrink-0 flex-col items-center">
+                            <div class="mt-1.5 h-2 w-2 rounded-full {{ $activityDots[$activity['type']] ?? 'bg-purple-500' }}"></div>
+                            @if ($index < count($recentActivity) - 1)
+                                <div class="mt-1 w-px flex-1 bg-gray-100"></div>
+                            @endif
+                        </div>
+                        <div class="min-w-0 pb-3">
+                            <div class="text-xs leading-snug text-gray-800">{{ $activity['text'] }}</div>
+                            <div class="mt-0.5 text-xs text-gray-500">{{ $activity['user'] }} · {{ $activity['time'] }}</div>
+                        </div>
                     </div>
                 @empty
                     <p class="py-6 text-center text-xs text-gray-400">Sem atividade recente.</p>
@@ -223,15 +255,22 @@ new #[Layout('layouts.app')] class extends Component
         </article>
     </section>
 
-    <section class="rounded-xl border border-gray-200 bg-white p-5">
-        <div class="mb-4 flex items-center justify-between"><h2 class="text-sm font-semibold text-gray-900">Próximos Eventos</h2><a href="{{ route('eventos.manage') }}" class="text-xs font-medium text-ifg-600 hover:underline">Ver calendário</a></div>
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    {{-- Próximos eventos --}}
+    <section class="card">
+        <div class="card-heading">
+            <h2 class="card-title">Próximos Eventos</h2>
+            <a href="{{ route('eventos.manage') }}" class="card-link">Ver calendário</a>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($upcomingEvents as $event)
-                <article class="rounded-lg border p-3.5 {{ $this->eventTypeClasses($event->tipo) }}">
-                    <div class="mb-2 flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-current"></span><span class="text-xs font-semibold">{{ $this->eventTypeLabel($event->tipo) }}</span></div>
-                    <h3 class="mb-1 text-sm font-medium leading-snug text-gray-900">{{ $event->titulo }}</h3>
-                    <p class="text-xs opacity-80">{{ $event->data_inicio->format('d/m/Y \à\s H:i') }}</p>
-                    <p class="mt-0.5 text-xs opacity-70">{{ $event->local ?: 'Local a definir' }}</p>
+                <article class="rounded-lg border p-3.5 {{ $eventCardColors[$event->tipo] ?? $eventCardColors['inventario'] }}">
+                    <div class="mb-2 flex items-center gap-2">
+                        <div class="h-1.5 w-1.5 rounded-full {{ $eventAccents[$event->tipo] ?? $eventAccents['inventario'] }}"></div>
+                        <span class="text-xs font-semibold">{{ $this->eventTypeLabel($event->tipo) }}</span>
+                    </div>
+                    <div class="mb-1 text-sm font-medium leading-snug text-gray-900">{{ $event->titulo }}</div>
+                    <div class="text-xs opacity-80">{{ $event->data_inicio->format('d/m/Y \à\s H:i') }}</div>
+                    <div class="mt-0.5 text-xs opacity-70">{{ $event->local ?: 'Local a definir' }}</div>
                 </article>
             @empty
                 <p class="col-span-full py-6 text-center text-xs text-gray-400">Nenhum evento programado.</p>

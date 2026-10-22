@@ -210,201 +210,203 @@ new #[Layout('layouts.app')] class extends Component
 };
 ?>
 
-<div class="min-h-screen bg-[#f5f7f6] px-5 py-7 lg:px-8">
-    <div class="w-full space-y-10">
+<div class="page-stack">
 
-        <div class="space-y-6">
-            <section class="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="mt-1 text-xl font-semibold text-gray-900">Gerenciamento do laboratório</h1>
-                    <p class="mt-1 text-xs text-gray-500">Itens em exposição e equipamentos disponíveis</p>
-                </div>
-                <button type="button" wire:click="create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ifg-700">
-                    <span class="text-lg leading-none">+</span>
-                    Adicionar item
-                </button>
-            </section>
-
-            @if (session('success'))
-                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
-            @endif
-
-            @if ($showForm)
-                <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                    <div class="mb-5 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-[0.16em] text-ifg-600">{{ $editingId ? 'Editar vitrine' : 'Nova vitrine' }}</p>
-                            <h2 class="mt-1 text-lg font-semibold text-gray-900">Dados de apresentação</h2>
-                        </div>
-                        <button type="button" wire:click="cancel" class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">Cancelar</button>
-                    </div>
-
-                    <form wire:submit.prevent="save" class="grid gap-5 md:grid-cols-2">
-                        <div>
-                            <label for="inventario_id" class="mb-2 block text-sm font-medium text-gray-700">Item do inventário</label>
-                            <select id="inventario_id" wire:model="inventario_id" class="w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-ifg-500 focus:ring-ifg-500">
-                                <option value="">Selecione um item</option>
-                                @foreach ($this->itensDisponiveis as $item)
-                                    <option value="{{ $item->id }}">{{ $item->nome }}{{ $item->patrimonio ? ' | '.$item->patrimonio : '' }}</option>
-                                @endforeach
-                            </select>
-                            @error('inventario_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label for="imagem" class="mb-2 block text-sm font-medium text-gray-700">Imagem</label>
-                            <input id="imagem" type="file" wire:model="imagem" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-600 file:mr-3 file:border-0 file:bg-gray-100 file:px-3 file:py-2.5 file:text-xs file:font-semibold">
-                            @error('imagem') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                            @if ($imagem)
-                                <img src="{{ $imagem->temporaryUrl() }}" alt="Pré-visualização" class="mt-3 h-24 w-36 rounded-lg object-cover">
-                            @endif
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label for="especificacoes_tecnicas" class="mb-2 block text-sm font-medium text-gray-700">Especificações técnicas</label>
-                            <textarea id="especificacoes_tecnicas" wire:model="especificacoes_tecnicas" rows="4" placeholder="Dimensões, capacidade, potência ou outras informações técnicas." class="w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-ifg-500 focus:ring-ifg-500"></textarea>
-                            @error('especificacoes_tecnicas') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div class="md:col-span-2 flex justify-end">
-                            <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ifg-700 disabled:opacity-50">Salvar na vitrine</button>
-                        </div>
-                    </form>
-                </section>
-            @endif
-
-            <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div class="border-b border-gray-100 px-5 py-4">
-                    <h2 class="text-sm font-semibold text-gray-900">Itens publicados</h2>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 text-left text-sm">
-                        <thead class="bg-gray-50 text-xs uppercase tracking-[0.14em] text-gray-500">
-                            <tr><th class="px-4 py-3 font-medium">Item</th><th class="px-4 py-3 font-medium">Imagem</th><th class="px-4 py-3 font-medium">Especificações</th><th class="px-4 py-3 font-medium">Ações</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-50">
-                            @forelse ($this->vitrine as $vitrine)
-                                <tr wire:key="laboratorio-item-{{ $vitrine->id }}" class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-900">{{ $vitrine->inventario?->nome ?? 'Item removido' }}</td>
-                                    <td class="px-4 py-3">
-                                        @if ($vitrine->imagem_path)
-                                            <img src="{{ url('storage/'.ltrim($vitrine->imagem_path, '/')) }}" alt="" class="h-12 w-16 rounded-md object-cover">
-                                        @else
-                                            <span class="text-xs text-gray-400">Sem imagem</span>
-                                        @endif
-                                    </td>
-                                    <td class="max-w-md px-4 py-3 text-gray-600">{{ $vitrine->especificacoes_tecnicas ? Str::limit($vitrine->especificacoes_tecnicas, 100) : 'Não informado' }}</td>
-                                    <td class="px-4 py-3"><div class="flex gap-2"><button type="button" wire:click="edit({{ $vitrine->id }})" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Editar</button><button type="button" wire:click="delete({{ $vitrine->id }})" wire:confirm="Remover este item da vitrine?" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Excluir</button></div></td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="4" class="px-4 py-12 text-center text-sm text-gray-500">Nenhum item publicado na vitrine.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+    {{-- Vitrine do laboratório --}}
+    <div class="page-stack-sm">
+        <div class="page-actions">
+            <div>
+                <h2 class="text-sm font-semibold text-gray-900">Gerenciamento do laboratório</h2>
+                <p class="mt-0.5 text-sm text-gray-500">Itens em exposição e equipamentos disponíveis</p>
+            </div>
+            <button type="button" wire:click="create" class="primary-button">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                Adicionar item
+            </button>
         </div>
 
-        <div class="space-y-6 pt-4 border-t border-gray-200">
-            <section class="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="mt-1 text-xl font-semibold text-gray-900">Serviços ofertados</h1>
-                    <p class="mt-1 text-xs text-gray-500">Gerencie os serviços e soluções prestados pelo laboratório</p>
+        @if (session('success'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
+        @endif
+
+        @if ($showForm)
+            <section class="card">
+                <div class="card-heading">
+                    <div>
+                        <h3 class="card-title">{{ $editingId ? 'Editar vitrine' : 'Nova vitrine' }}</h3>
+                        <p class="card-subtitle mt-0.5">Dados de apresentação</p>
+                    </div>
+                    <button type="button" wire:click="cancel" class="secondary-button">Cancelar</button>
                 </div>
-                <button type="button" wire:click="createServico" class="inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ifg-700">
-                    <span class="text-lg leading-none">+</span>
-                    Adicionar serviço
-                </button>
-            </section>
 
-            @if (session('success_servico'))
-                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success_servico') }}</div>
-            @endif
-
-            @if ($showServicoForm)
-                <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                    <div class="mb-5 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-[0.16em] text-ifg-600">{{ $editingServicoId ? 'Editar serviço' : 'Novo serviço' }}</p>
-                            <h2 class="mt-1 text-lg font-semibold text-gray-900">Dados do serviço</h2>
-                        </div>
-                        <button type="button" wire:click="cancelServico" class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">Cancelar</button>
+                <form wire:submit.prevent="save" class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label for="inventario_id" class="form-label">Item do inventário</label>
+                        <select id="inventario_id" wire:model="inventario_id" class="form-input">
+                            <option value="">Selecione um item</option>
+                            @foreach ($this->itensDisponiveis as $item)
+                                <option value="{{ $item->id }}">{{ $item->nome }}{{ $item->patrimonio ? ' | '.$item->patrimonio : '' }}</option>
+                            @endforeach
+                        </select>
+                        @error('inventario_id') <p class="form-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <form wire:submit.prevent="saveServico" class="grid gap-5 md:grid-cols-2">
-                        <div>
-                            <label for="servico_nome" class="mb-2 block text-sm font-medium text-gray-700">Nome do serviço</label>
-                            <input type="text" id="servico_nome" wire:model="servico_nome" class="w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-ifg-500 focus:ring-ifg-500" placeholder="Ex: Impressão 3D">
-                            @error('servico_nome') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
+                    <div>
+                        <label for="imagem" class="form-label">Imagem</label>
+                        <input id="imagem" type="file" wire:model="imagem" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-200 bg-white text-xs text-gray-600 file:mr-3 file:border-0 file:bg-ifg-50 file:px-3 file:py-2 file:text-xs file:font-medium file:text-ifg-700">
+                        @error('imagem') <p class="form-error">{{ $message }}</p> @enderror
+                        @if ($imagem)
+                            <img src="{{ $imagem->temporaryUrl() }}" alt="Pré-visualização" class="mt-3 h-24 w-36 rounded-lg border border-gray-200 object-cover">
+                        @endif
+                    </div>
 
-                        <div>
-                            <label for="servico_tipo" class="mb-2 block text-sm font-medium text-gray-700">Tipo de serviço</label>
-                            <input type="text" id="servico_tipo" wire:model="servico_tipo" class="w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-ifg-500 focus:ring-ifg-500" placeholder="Ex: Prototipagem, Análise, Corte a laser...">
-                            @error('servico_tipo') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
+                    <div class="md:col-span-2">
+                        <label for="especificacoes_tecnicas" class="form-label">Especificações técnicas</label>
+                        <textarea id="especificacoes_tecnicas" wire:model="especificacoes_tecnicas" rows="4" placeholder="Dimensões, capacidade, potência ou outras informações técnicas." class="form-input"></textarea>
+                        @error('especificacoes_tecnicas') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
 
-                        <div class="md:col-span-2">
-                            <label for="servico_imagem" class="mb-2 block text-sm font-medium text-gray-700">Imagem Ilustrativa</label>
-                            <input id="servico_imagem" type="file" wire:model="servico_imagem" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-600 file:mr-3 file:border-0 file:bg-gray-100 file:px-3 file:py-2.5 file:text-xs file:font-semibold">
-                            @error('servico_imagem') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                            @if ($servico_imagem)
-                                <img src="{{ $servico_imagem->temporaryUrl() }}" alt="Pré-visualização" class="mt-3 h-24 w-36 rounded-lg object-cover">
-                            @endif
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label for="servico_descricao" class="mb-2 block text-sm font-medium text-gray-700">Descrição do serviço</label>
-                            <textarea id="servico_descricao" wire:model="servico_descricao" rows="4" placeholder="Descreva os detalhes, prazos e escopo do serviço ofertado." class="w-full rounded-lg border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:border-ifg-500 focus:ring-ifg-500"></textarea>
-                            @error('servico_descricao') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div class="md:col-span-2 flex justify-end">
-                            <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ifg-700 disabled:opacity-50">Salvar serviço</button>
-                        </div>
-                    </form>
-                </section>
-            @endif
-
-            <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div class="border-b border-gray-100 px-5 py-4">
-                    <h2 class="text-sm font-semibold text-gray-900">Lista de serviços</h2>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 text-left text-sm">
-                        <thead class="bg-gray-50 text-xs uppercase tracking-[0.14em] text-gray-500">
-                            <tr><th class="px-4 py-3 font-medium">Serviço / Tipo</th><th class="px-4 py-3 font-medium">Imagem</th><th class="px-4 py-3 font-medium">Descrição</th><th class="px-4 py-3 font-medium">Ações</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-50">
-                            @forelse ($this->servicos as $servico)
-                                <tr wire:key="servico-{{ $servico->id }}" class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 text-gray-900">
-                                        <div class="font-medium">{{ $servico->nome }}</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">{{ $servico->tipo }}</div>
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        @if ($servico->imagem_path)
-                                            <img src="{{ url('storage/'.ltrim($servico->imagem_path, '/')) }}" alt="" class="h-12 w-16 rounded-md object-cover">
-                                        @else
-                                            <span class="text-xs text-gray-400">Sem imagem</span>
-                                        @endif
-                                    </td>
-                                    <td class="max-w-md px-4 py-3 text-gray-600">{{ $servico->descricao ? Str::limit($servico->descricao, 100) : 'Sem descrição' }}</td>
-                                    <td class="px-4 py-3">
-                                        <div class="flex gap-2">
-                                            <button type="button" wire:click="editServico({{ $servico->id }})" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Editar</button>
-                                            <button type="button" wire:click="deleteServico({{ $servico->id }})" wire:confirm="Remover este serviço?" class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Excluir</button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="4" class="px-4 py-12 text-center text-sm text-gray-500">Nenhum serviço cadastrado ainda.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="form-actions md:col-span-2">
+                        <button type="submit" wire:loading.attr="disabled" class="primary-button py-2">Salvar na vitrine</button>
+                    </div>
+                </form>
             </section>
+        @endif
+
+        <div class="data-table-card">
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <h3 class="card-title">Itens publicados</h3>
+                <span class="font-mono text-xs text-gray-400">{{ $this->vitrine->count() }} na vitrine</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Item</th><th>Imagem</th><th>Especificações</th><th class="text-right">Ações</th></tr>
+                </thead>
+                <tbody>
+                    @forelse ($this->vitrine as $vitrine)
+                        <tr wire:key="laboratorio-item-{{ $vitrine->id }}">
+                            <td class="font-medium text-gray-900">{{ $vitrine->inventario?->nome ?? 'Item removido' }}</td>
+                            <td>
+                                @if ($vitrine->imagem_path)
+                                    <img src="{{ url('storage/'.ltrim($vitrine->imagem_path, '/')) }}" alt="" class="h-12 w-16 rounded-md object-cover">
+                                @else
+                                    <span class="text-xs text-gray-400">Sem imagem</span>
+                                @endif
+                            </td>
+                            <td class="max-w-md text-xs">{{ $vitrine->especificacoes_tecnicas ? Str::limit($vitrine->especificacoes_tecnicas, 100) : 'Não informado' }}</td>
+                            <td>
+                                <div class="flex justify-end gap-3 text-xs font-semibold">
+                                    <button type="button" wire:click="edit({{ $vitrine->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
+                                    <button type="button" wire:click="delete({{ $vitrine->id }})" wire:confirm="Remover este item da vitrine?" class="text-red-600 transition-colors hover:text-red-700">Excluir</button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="empty-state">Nenhum item publicado na vitrine.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-        
+    </div>
+
+    {{-- Serviços ofertados --}}
+    <div class="page-stack-sm border-t border-gray-200 pt-6">
+        <div class="page-actions">
+            <div>
+                <h2 class="text-sm font-semibold text-gray-900">Serviços ofertados</h2>
+                <p class="mt-0.5 text-sm text-gray-500">Gerencie os serviços e soluções prestados pelo laboratório</p>
+            </div>
+            <button type="button" wire:click="createServico" class="primary-button">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                Adicionar serviço
+            </button>
+        </div>
+
+        @if (session('success_servico'))
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success_servico') }}</div>
+        @endif
+
+        @if ($showServicoForm)
+            <section class="card">
+                <div class="card-heading">
+                    <div>
+                        <h3 class="card-title">{{ $editingServicoId ? 'Editar serviço' : 'Novo serviço' }}</h3>
+                        <p class="card-subtitle mt-0.5">Dados do serviço</p>
+                    </div>
+                    <button type="button" wire:click="cancelServico" class="secondary-button">Cancelar</button>
+                </div>
+
+                <form wire:submit.prevent="saveServico" class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label for="servico_nome" class="form-label">Nome do serviço</label>
+                        <input type="text" id="servico_nome" wire:model="servico_nome" class="form-input" placeholder="Ex: Impressão 3D">
+                        @error('servico_nome') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="servico_tipo" class="form-label">Tipo de serviço</label>
+                        <input type="text" id="servico_tipo" wire:model="servico_tipo" class="form-input" placeholder="Ex: Prototipagem, Análise, Corte a laser...">
+                        @error('servico_tipo') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="servico_imagem" class="form-label">Imagem Ilustrativa</label>
+                        <input id="servico_imagem" type="file" wire:model="servico_imagem" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-200 bg-white text-xs text-gray-600 file:mr-3 file:border-0 file:bg-ifg-50 file:px-3 file:py-2 file:text-xs file:font-medium file:text-ifg-700">
+                        @error('servico_imagem') <p class="form-error">{{ $message }}</p> @enderror
+                        @if ($servico_imagem)
+                            <img src="{{ $servico_imagem->temporaryUrl() }}" alt="Pré-visualização" class="mt-3 h-24 w-36 rounded-lg border border-gray-200 object-cover">
+                        @endif
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="servico_descricao" class="form-label">Descrição do serviço</label>
+                        <textarea id="servico_descricao" wire:model="servico_descricao" rows="4" placeholder="Descreva os detalhes, prazos e escopo do serviço ofertado." class="form-input"></textarea>
+                        @error('servico_descricao') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="form-actions md:col-span-2">
+                        <button type="submit" wire:loading.attr="disabled" class="primary-button py-2">Salvar serviço</button>
+                    </div>
+                </form>
+            </section>
+        @endif
+
+        <div class="data-table-card">
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <h3 class="card-title">Lista de serviços</h3>
+                <span class="font-mono text-xs text-gray-400">{{ $this->servicos->count() }} cadastrados</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Serviço / Tipo</th><th>Imagem</th><th>Descrição</th><th class="text-right">Ações</th></tr>
+                </thead>
+                <tbody>
+                    @forelse ($this->servicos as $servico)
+                        <tr wire:key="servico-{{ $servico->id }}">
+                            <td>
+                                <div class="font-medium text-gray-900">{{ $servico->nome }}</div>
+                                <div class="mt-0.5 text-xs text-gray-500">{{ $servico->tipo }}</div>
+                            </td>
+                            <td>
+                                @if ($servico->imagem_path)
+                                    <img src="{{ url('storage/'.ltrim($servico->imagem_path, '/')) }}" alt="" class="h-12 w-16 rounded-md object-cover">
+                                @else
+                                    <span class="text-xs text-gray-400">Sem imagem</span>
+                                @endif
+                            </td>
+                            <td class="max-w-md text-xs">{{ $servico->descricao ? Str::limit($servico->descricao, 100) : 'Sem descrição' }}</td>
+                            <td>
+                                <div class="flex justify-end gap-3 text-xs font-semibold">
+                                    <button type="button" wire:click="editServico({{ $servico->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
+                                    <button type="button" wire:click="deleteServico({{ $servico->id }})" wire:confirm="Remover este serviço?" class="text-red-600 transition-colors hover:text-red-700">Excluir</button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="empty-state">Nenhum serviço cadastrado ainda.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

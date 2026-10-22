@@ -227,402 +227,454 @@ new #[Layout('layouts.app')] class extends Component
     $categorias = $eventos->pluck('tipo')->unique()->count();
     $laboratorios = $eventos->pluck('local')->filter()->unique()->count();
     $responsaveis = $eventos->pluck('responsavel')->filter()->unique()->count();
+
+    $meses = ['01' => 'JAN', '02' => 'FEV', '03' => 'MAR', '04' => 'ABR', '05' => 'MAI', '06' => 'JUN', '07' => 'JUL', '08' => 'AGO', '09' => 'SET', '10' => 'OUT', '11' => 'NOV', '12' => 'DEZ'];
+    $mesesExtenso = ['01' => 'janeiro', '02' => 'fevereiro', '03' => 'março', '04' => 'abril', '05' => 'maio', '06' => 'junho', '07' => 'julho', '08' => 'agosto', '09' => 'setembro', '10' => 'outubro', '11' => 'novembro', '12' => 'dezembro'];
+    $tipoCores = [
+        'manutencao' => 'bg-amber-100 text-amber-800 border-amber-200',
+        'reserva' => 'bg-blue-100 text-blue-800 border-blue-200',
+        'inventario' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'treinamento' => 'bg-purple-100 text-purple-800 border-purple-200',
+    ];
+    $tipoDestaques = [
+        'manutencao' => 'bg-amber-500',
+        'reserva' => 'bg-blue-500',
+        'inventario' => 'bg-emerald-600',
+        'treinamento' => 'bg-purple-500',
+    ];
 @endphp
 
-<div class="min-h-screen w-full bg-[#f5f7f6] px-4 py-5 sm:px-5 lg:px-6">
-    <div class="w-full space-y-5">
+<div class="space-y-5">
+    {{-- Sprite local dos ícones do design. --}}
+    <svg aria-hidden="true" class="hidden">
+        <defs>
+            <symbol id="event-icon-calendar" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+            </symbol>
+            <symbol id="event-icon-clock" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </symbol>
+            <symbol id="event-icon-pin" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 12.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
+            </symbol>
+            <symbol id="event-icon-user" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+            </symbol>
+            <symbol id="event-icon-grid" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+            </symbol>
+            <symbol id="event-icon-flask" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </symbol>
+            <symbol id="event-icon-users" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+            </symbol>
+            <symbol id="event-icon-archive" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+            </symbol>
+            <symbol id="event-icon-search" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </symbol>
+            <symbol id="event-icon-plus" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </symbol>
+            <symbol id="event-icon-external" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </symbol>
+        </defs>
+    </svg>
 
-        {{-- CABEÇALHO --}}
-        <section class="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="mt-1 text-xl font-semibold tracking-tight text-gray-900">Gerenciamento de Eventos</h1>
+    {{-- Hero --}}
+    <section class="relative min-h-56 overflow-hidden rounded-2xl bg-ifg-950 bg-[url('https://images.unsplash.com/photo-1602052577122-f73b9710adba?auto=format&fit=crop&w=1600&q=85')] bg-cover bg-center shadow-sm before:absolute before:inset-0 before:bg-gradient-to-r before:from-ifg-950/95 before:via-ifg-950/80 before:to-ifg-950/20">
+        <div class="relative z-10 flex min-h-56 max-w-2xl flex-col justify-center p-8 text-white">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 backdrop-blur-sm">
+                <svg class="h-6 w-6 text-ifg-300" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-calendar" /></svg>
             </div>
-            <button type="button" wire:click="create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ifg-700">
-                <span class="text-lg leading-none">+</span>
+            <h1 class="text-3xl font-bold tracking-tight">Laboratório em Ação</h1>
+            <div class="mt-1 text-lg font-medium text-ifg-100">Eventos e atividades dos laboratórios</div>
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/75">
+                Acompanhe inventários, manutenções, reservas e treinamentos programados para a comunidade acadêmica do IFG.
+            </p>
+        </div>
+        <div class="absolute bottom-5 right-6 z-10 hidden items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-1.5 text-xs text-white/80 backdrop-blur-sm lg:flex">
+            <span class="h-2 w-2 rounded-full bg-ifg-300"></span>
+            Agenda atualizada
+        </div>
+    </section>
+
+    @if (session('success'))
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Indicadores --}}
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach ([
+            ['label' => 'Total de Eventos', 'value' => $totalEventos, 'sub' => $categorias.' categorias', 'icon' => 'calendar', 'color' => 'bg-emerald-100 text-emerald-700'],
+            ['label' => 'Próximos Eventos', 'value' => $proximos, 'sub' => 'Programados', 'icon' => 'clock', 'color' => 'bg-blue-100 text-blue-600'],
+            ['label' => 'Inscrições Abertas', 'value' => $inscricoesAbertas, 'sub' => 'Recebendo inscrições', 'icon' => 'users', 'color' => 'bg-purple-100 text-purple-700'],
+            ['label' => 'Encerrados', 'value' => $encerrados, 'sub' => 'Histórico', 'icon' => 'archive', 'color' => 'bg-amber-100 text-amber-700'],
+        ] as $stat)
+            <article class="flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $stat['color'] }}">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-{{ $stat['icon'] }}" /></svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="mb-1 text-xs font-medium text-gray-500">{{ $stat['label'] }}</div>
+                    <div class="mb-1 text-2xl font-bold leading-none text-gray-900">{{ $stat['value'] }}</div>
+                    <div class="text-xs text-gray-500">{{ $stat['sub'] }}</div>
+                </div>
+            </article>
+        @endforeach
+    </section>
+
+    {{-- Filtros, busca e ações --}}
+    <div class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+        <div class="filter-group">
+            @foreach (['all', 'inventario', 'manutencao', 'reserva', 'treinamento'] as $type)
+                <button
+                    type="button"
+                    wire:click="setFilterType('{{ $type }}')"
+                    wire:key="event-filter-{{ $type }}"
+                    @class(['filter-button', 'is-active shadow-sm' => $filterType === $type])
+                >
+                    {{ $type === 'all' ? 'Todos os eventos' : $eventTypeLabels[$type] }}
+                </button>
+            @endforeach
+        </div>
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <label class="relative">
+                <span class="sr-only">Buscar eventos</span>
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-search" /></svg>
+                <input wire:model.live.debounce.300ms="search" type="search" placeholder="Buscar eventos..." class="app-search-input w-52">
+            </label>
+            <a href="{{ route('eventos.index') }}" target="_blank" class="secondary-button py-2">Ver página pública</a>
+            <button type="button" wire:click="create" class="primary-button py-2">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#event-icon-plus" /></svg>
                 Novo Evento
             </button>
-        </section>
+        </div>
+    </div>
 
-        @if (session('success'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- CARDS DE INDICADORES --}}
-        <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            @foreach ([
-                ['label' => 'Total de Eventos', 'value' => $totalEventos, 'sub' => $categorias . ' categorias', 'icon' => 'calendar', 'color' => 'bg-emerald-100 text-emerald-700'],
-                ['label' => 'Próximos Eventos', 'value' => $proximos, 'sub' => 'Programados', 'icon' => 'clock', 'color' => 'bg-blue-100 text-blue-600'],
-                ['label' => 'Inscrições Abertas', 'value' => $inscricoesAbertas, 'sub' => 'Recebendo inscrições', 'icon' => 'users', 'color' => 'bg-purple-100 text-purple-700'],
-                ['label' => 'Encerrados', 'value' => $encerrados, 'sub' => 'Histórico', 'icon' => 'archive', 'color' => 'bg-amber-100 text-amber-700'],
-            ] as $stat)
-                <article class="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-4">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $stat['color'] }}">
-                        @if ($stat['icon'] === 'calendar')
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6.75 3v2.25M17.25 3v2.25M3 9h18m-18 0v9.75A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V9M3 9V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5V9"/></svg>
-                        @elseif ($stat['icon'] === 'clock')
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                        @elseif ($stat['icon'] === 'users')
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m9-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        @else
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m21 8-9-5-9 5m18 0-9 5m9-5v8l-9 5m0-8L3 8m9 5v8M3 8v8l9 5"/></svg>
-                        @endif
+    {{-- Eventos + agenda --}}
+    <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="card-icon">
+                        <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-calendar" /></svg>
                     </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500">{{ $stat['label'] }}</p>
-                        <p class="mt-0.5 font-mono text-2xl font-bold leading-none text-gray-900">{{ $stat['value'] }}</p>
-                        <p class="mt-1 text-[12px] text-gray-400">{{ $stat['sub'] }}</p>
-                    </div>
-                </article>
-            @endforeach
-        </section>
-
-        {{-- FILTROS E BUSCA --}}
-        <section class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm md:flex-row md:items-center md:justify-between">
-            <div class="flex flex-wrap items-center gap-2">
-                @foreach (['all', 'inventario', 'manutencao', 'reserva', 'treinamento'] as $type)
-                    <button
-                        type="button"
-                        wire:click="setFilterType('{{ $type }}')"
-                        wire:key="event-filter-{{ $type }}"
-                        @class([
-                            'rounded-lg border px-3 py-1.5 text-xs font-medium transition-all',
-                            'border-ifg-600 bg-ifg-600 text-white shadow-sm' => $filterType === $type,
-                            'border-gray-200 bg-white text-gray-600 hover:border-ifg-300 hover:text-ifg-700' => $filterType !== $type,
-                        ])
-                    >
-                        {{ $type === 'all' ? 'Todos' : $eventTypeLabels[$type] }}
-                    </button>
-                @endforeach
-            </div>
-            <div class="relative w-full sm:w-56">
-                <input wire:model.live.debounce.300ms="search" type="search" placeholder="Buscar eventos..." class="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-xs outline-none transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-            </div>
-        </section>
-
-        {{-- CONTEÚDO PRINCIPAL: CARDS + SIDEBAR --}}
-        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-
-            {{-- GRID DE CARDS DE EVENTOS --}}
-            <section class="space-y-4">
-                <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-sm font-semibold text-gray-900">Eventos</h2>
-                        <p class="mt-0.5 text-xs text-gray-500">Programação dos laboratórios</p>
+                        <div class="card-title">Eventos</div>
+                        <div class="card-subtitle">Programação dos laboratórios</div>
                     </div>
-                    <span class="rounded-full bg-gray-100 px-2.5 py-1 font-sans text-[12px] font-semibold text-gray-600">{{ $totalEventos }} {{ $totalEventos === 1 ? 'evento' : 'eventos' }}</span>
                 </div>
+                <span class="font-mono text-xs text-gray-400">{{ $totalEventos }} na agenda</span>
+            </div>
 
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    @forelse ($eventos as $evento)
-                        <article wire:key="evento-card-{{ $evento->id }}" class="group flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 transition hover:border-ifg-300 hover:shadow-md">
-                            {{-- Cabeçalho: Data + Badge Tipo --}}
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-emerald-50 font-mono text-ifg-700">
-                                    <strong class="text-lg leading-none">{{ $evento->data_inicio->format('d') }}</strong>
-                                    <span class="text-[9px] font-sans uppercase">{{ $evento->data_inicio->translatedFormat('M') }}</span>
-                                </div>
-                                <span class="rounded-md border px-2 py-0.5 text-[10px] font-sans {{ $this->typeClasses($evento->tipo) }}">
+            <div class="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                @forelse ($eventos as $evento)
+                    <article wire:key="evento-card-{{ $evento->id }}" class="group flex min-h-64 min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-ifg-200 hover:shadow-md">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="rounded-lg bg-ifg-50 px-3 py-2 text-center text-ifg-800">
+                                <div class="font-mono text-xl font-semibold leading-none">{{ $evento->data_inicio->format('d') }}</div>
+                                <div class="mt-1 text-xs font-semibold">{{ $meses[$evento->data_inicio->format('m')] }}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1.5">
+                                <span class="rounded-md border px-2 py-1 text-xs font-medium {{ $tipoCores[$evento->tipo] ?? $tipoCores['inventario'] }}">
                                     {{ $eventTypeLabels[$evento->tipo] ?? 'Evento' }}
                                 </span>
-                            </div>
-
-                            {{-- Título e descrição --}}
-                            <h3 class="mt-3 line-clamp-2 text-sm font-bold leading-snug text-gray-900">{{ $evento->titulo }}</h3>
-                            <p class="mt-1 line-clamp-2 text-[11px] leading-relaxed text-gray-500">{{ $evento->descricao ?: $evento->subtitulo ?: 'Programação acadêmica do laboratório.' }}</p>
-
-                            {{-- Status --}}
-                            <div class="mt-2">
-                                <span class="inline-block rounded-md border px-2 py-0.5 text-[10px] font-medium {{ $this->statusClasses($evento->status) }}">
+                                <span class="rounded-md border px-2 py-0.5 text-[11px] font-medium {{ $this->statusClasses($evento->status) }}">
                                     {{ $this->statusLabel($evento->status) }}
                                 </span>
                             </div>
+                        </div>
+                        <h3 class="mt-4 line-clamp-2 text-sm font-semibold leading-snug text-gray-900">{{ $evento->titulo }}</h3>
+                        <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-gray-500">{{ $evento->descricao ?: $evento->subtitulo ?: 'Programação acadêmica do laboratório.' }}</p>
+                        <div class="mt-auto space-y-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+                            <div class="flex items-center gap-2">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-ifg-600" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-clock" /></svg>
+                                {{ $evento->data_inicio->format('d/m/Y \à\s H:i') }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <svg class="h-3.5 w-3.5 shrink-0 text-ifg-600" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-pin" /></svg>
+                                <span class="truncate">{{ $evento->local ?: 'Local a definir' }}</span>
+                            </div>
+                            @if ($evento->responsavel)
+                                <div class="flex items-center gap-2">
+                                    <svg class="h-3.5 w-3.5 shrink-0 text-ifg-600" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-user" /></svg>
+                                    <span class="truncate">{{ $evento->responsavel }}</span>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="mt-3 flex items-center gap-3 border-t border-gray-100 pt-3 text-xs font-semibold">
+                            <button type="button" wire:click="edit({{ $evento->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
+                            <button type="button" wire:click="confirmDelete({{ $evento->id }})" class="text-red-600 transition-colors hover:text-red-700">Excluir</button>
+                            @if ($evento->link_externo)
+                                <a href="{{ $evento->link_externo }}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1 text-gray-500 transition-colors hover:text-ifg-700">
+                                    Site
+                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2"><use href="#event-icon-external" /></svg>
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+                @empty
+                    <div class="col-span-full rounded-xl border border-dashed border-gray-300 px-6 py-14 text-center">
+                        <svg class="mx-auto h-10 w-10 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5"><use href="#event-icon-calendar" /></svg>
+                        <h3 class="mt-3 text-sm font-semibold text-gray-900">Nenhum evento encontrado</h3>
+                        <p class="mt-1 text-xs text-gray-500">Cadastre um novo evento para começar.</p>
+                        <button type="button" wire:click="create" class="primary-button mt-4">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#event-icon-plus" /></svg>
+                            Novo Evento
+                        </button>
+                    </div>
+                @endforelse
+            </div>
+        </section>
 
-                            {{-- Metadados --}}
-                            <div class="mt-auto space-y-1 border-t border-gray-100 pt-3 text-[12px] text-gray-500">
-                                <p class="flex items-center gap-1">
-                                    <svg class="h-3 w-3 shrink-0 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                                    {{ $evento->data_inicio->format('d/m/Y \à\s H:i') }}
-                                </p>
-                                <p class="flex items-center gap-1">
-                                    <svg class="h-3 w-3 shrink-0 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-                                    {{ $evento->local ?: 'Local a definir' }}
-                                </p>
-                                @if ($evento->responsavel)
-                                    <p class="flex items-center gap-1">
-                                        <svg class="h-3 w-3 shrink-0 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0"/></svg>
-                                        {{ $evento->responsavel }}
-                                    </p>
+        <aside class="self-start rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-center gap-2.5">
+                <div class="card-icon">
+                    <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-clock" /></svg>
+                </div>
+                <div>
+                    <div class="card-title">Agenda de {{ $mesesExtenso[now()->format('m')] }}</div>
+                    <div class="card-subtitle">Próximas atividades</div>
+                </div>
+            </div>
+            @if ($agendaRapida->isNotEmpty())
+                <div class="space-y-1">
+                    @foreach ($agendaRapida as $evento)
+                        <div wire:key="agenda-{{ $evento->id }}" class="flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-gray-50">
+                            <div class="flex flex-col items-center">
+                                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full {{ $tipoDestaques[$evento->tipo] ?? $tipoDestaques['inventario'] }}"></span>
+                                @if (! $loop->last)
+                                    <span class="mt-1 h-full w-px bg-gray-200"></span>
                                 @endif
                             </div>
+                            <div class="min-w-0 pb-2">
+                                <div class="font-mono text-xs font-medium text-ifg-700">{{ $evento->data_inicio->format('d/m · H:i') }}</div>
+                                <div class="mt-1 text-xs font-medium leading-snug text-gray-800">{{ $evento->titulo }}</div>
+                                <div class="mt-1 truncate text-xs text-gray-400">{{ $evento->local ?: 'Local a definir' }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="py-6 text-center text-xs text-gray-400">Nenhuma atividade programada.</p>
+            @endif
+        </aside>
+    </div>
 
-                            {{-- Ações --}}
-                            <div class="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
-                                <button type="button" wire:click="edit({{ $evento->id }})" class="text-[11px] font-semibold text-ifg-700 transition hover:text-ifg-800 hover:underline">
-                                    Editar
-                                </button>
-                                <span class="text-gray-200">·</span>
-                                <button type="button" wire:click="confirmDelete({{ $evento->id }})" class="text-[11px] font-semibold text-red-600 transition hover:text-red-700 hover:underline">
-                                    Excluir
-                                </button>
-                                @if ($evento->link_externo)
-                                    <span class="text-gray-200">·</span>
-                                    <a href="{{ $evento->link_externo }}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-blue-600 transition hover:text-blue-700 hover:underline">
-                                        Site ↗
-                                    </a>
-                                @endif
+    {{-- Linha do tempo + números --}}
+    @if ($eventos->isNotEmpty())
+        <div class="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(22rem,.7fr)] xl:items-start">
+            <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="mb-5 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="card-icon">
+                            <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-grid" /></svg>
+                        </div>
+                        <div>
+                            <div class="card-title">Linha do tempo</div>
+                            <div class="card-subtitle">Visão completa da programação</div>
+                        </div>
+                    </div>
+                    <span class="rounded-full bg-ifg-50 px-2.5 py-1 text-xs font-medium text-ifg-700">{{ now()->year }}</span>
+                </div>
+                <div class="relative ml-2 before:absolute before:bottom-3 before:left-2 before:top-3 before:w-px before:bg-ifg-200">
+                    @foreach ($eventos as $evento)
+                        <article wire:key="timeline-{{ $evento->id }}" class="relative grid gap-3 py-3 pl-9 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-start">
+                            <span class="absolute left-0.5 top-5 h-3.5 w-3.5 rounded-full border-2 border-white ring-1 ring-gray-200 {{ $tipoDestaques[$evento->tipo] ?? $tipoDestaques['inventario'] }}"></span>
+                            <div>
+                                <div class="font-mono text-xs font-medium text-gray-800">{{ $evento->data_inicio->format('d/m/Y') }}</div>
+                                <div class="mt-1 font-mono text-xs text-gray-400">{{ $evento->data_inicio->format('H:i') }}</div>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-medium text-gray-900">{{ $evento->titulo }}</div>
+                                <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-pin" /></svg>
+                                        {{ $evento->local ?: 'Local a definir' }}
+                                    </span>
+                                    <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-medium {{ $this->statusClasses($evento->status) }}">{{ $this->statusLabel($evento->status) }}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 sm:justify-end">
+                                <span class="text-xs text-gray-500">{{ $evento->responsavel ?: '—' }}</span>
+                                <button type="button" wire:click="edit({{ $evento->id }})" class="text-xs font-semibold text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
                             </div>
                         </article>
-                    @empty
-                        <div class="col-span-full rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-                            <svg class="mx-auto h-10 w-10 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6.75 3v2.25M17.25 3v2.25M3 9h18m-18 0v9.75A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V9M3 9V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5V9"/></svg>
-                            <h3 class="mt-3 text-sm font-semibold text-gray-900">Nenhum evento encontrado</h3>
-                            <p class="mt-1 text-xs text-gray-500">Cadastre um novo evento para começar.</p>
-                            <button type="button" wire:click="create" class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-ifg-600 px-3 py-2 text-xs font-semibold text-white hover:bg-ifg-700">
-                                <span class="text-sm leading-none">+</span> Novo Evento
-                            </button>
-                        </div>
-                    @endforelse
+                    @endforeach
                 </div>
             </section>
 
-            {{-- SIDEBAR --}}
-            <div class="space-y-4">
-
-                {{-- AGENDA RÁPIDA --}}
-                <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <h2 class="text-sm font-sans text-gray-900">Agenda rápida</h2>
-                    <p class="mt-1 text-xs text-gray-500">Próximas atividades</p>
-
-                    @if ($agendaRapida->isNotEmpty())
-                        <div class="relative mt-5 space-y-4 border-l border-gray-200 pl-4">
-                            @foreach ($agendaRapida as $evento)
-                                <div wire:key="agenda-{{ $evento->id }}" class="relative">
-                                    <span class="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white {{ $this->typeDotColor($evento->tipo) }}"></span>
-                                    <p class="font-mono text-[12px] font-sans text-ifg-700">{{ $evento->data_inicio->format('d/m/Y · H:i') }}</p>
-                                    <p class="mt-0.5 text-xs font-sans leading-snug text-gray-900">{{ $evento->titulo }}</p>
-                                    <p class="text-[12px] text-gray-400">{{ $evento->local ?: 'Local a definir' }}</p>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <p class="mt-4 text-xs text-gray-400">Nenhuma atividade programada.</p>
-                    @endif
-                </section>
-
-                
-            </div>
-        </div>
-
-        {{-- LINHA DO TEMPO --}}
-        @if ($eventos->isNotEmpty())
-            <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-                
-                {{-- SESSÃO ESQUERDA: LINHA DO TEMPO --}}
-                <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <div class="mb-3 flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-semibold text-gray-900">Linha do tempo</h2>
-                            <p class="mt-1 text-xs text-gray-500">Visão completa da programação</p>
-                        </div>
-                        <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-ifg-700">{{ now()->year }}</span>
+            <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="mb-5 flex items-center gap-2.5">
+                    <div class="card-icon">
+                        <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-grid" /></svg>
                     </div>
-
-                    <div class="relative border-l-2 border-emerald-200 pl-4">
-                        @foreach ($eventos as $evento)
-                            <div wire:key="timeline-{{ $evento->id }}" class="relative grid gap-2 border-b border-gray-100 py-3 last:border-0 sm:grid-cols-[95px_minmax(0,1fr)_auto] sm:items-center">
-                                <span class="absolute -left-[22px] top-4 h-3 w-3 rounded-full border-2 border-white {{ $this->typeDotColor($evento->tipo) }}"></span>
-
-                                <div class="font-sans text-[12px] text-gray-500">
-                                    {{ $evento->data_inicio->format('d/m/Y') }}<br>
-                                    <strong class="text-ifg-700">{{ $evento->data_inicio->format('H:i') }}</strong>
-                                </div>
-
-                                <div class="min-w-0">
-                                    <p class="text-xs font-sans text-gray-900">{{ $evento->titulo }}</p>
-                                    <p class="mt-0.5 flex items-center gap-2 text-[12px] text-gray-500">
-                                    <span>{{ $evento->local ?: 'Local a definir' }}</span>
-                                    <span class="inline-block rounded-md border px-1.5 py-0.5 text-[9px] font-medium {{ $this->statusClasses($evento->status) }}">{{ $this->statusLabel($evento->status) }}</span>
-                                    </p>
-                                </div>
-
-                                <div class="flex items-center gap-2 sm:justify-end">
-                                    <span class="text-[10px] text-gray-400">{{ $evento->responsavel ?: '—' }}</span>
-                                    <button type="button" wire:click="edit({{ $evento->id }})" class="rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 transition hover:bg-gray-50">
-                                    Editar
-                                    </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                        </section>
-                
-            {{-- SESSÃO DIREITA: PANORAMA EM NÚMEROS --}}
-                <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <h2 class="text-sm font-semibold text-gray-900">Panorama</h2>
-                    <p class="mt-1 text-xs text-gray-500">Visão geral da agenda</p>
-
-                    <div class="mt-4 grid grid-cols-2 gap-2">
-                        @foreach ([
-                            [$totalEventos, 'Eventos', 'bg-emerald-50 text-emerald-700'],
-                            [$categorias, 'Categorias', 'bg-blue-50 text-blue-700'],
-                            [$laboratorios, 'Laboratórios', 'bg-amber-50 text-amber-700'],
-                            [$responsaveis, 'Responsáveis', 'bg-purple-50 text-purple-700'],
-                        ] as [$value, $label, $classes])
-                            <div class="rounded-lg p-3 {{ $classes }}">
-                                <strong class="font-mono text-xl">{{ $value }}</strong>
-                                <p class="mt-1 text-[10px] font-medium">{{ $label }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <div class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-                        <h3 class="text-xs font-bold text-ifg-700">Organização e transparência</h3>
-                        <p class="mt-1 text-[10px] leading-relaxed text-emerald-900/70">Centralize a programação dos laboratórios e mantenha toda a comunidade acadêmica informada.</p>
-                    </div>
-                </section>
-
-            </div>
-        @endif
-
-        {{-- MODAL DE FORMULÁRIO --}}
-        @if ($showForm)
-            <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/40 p-4" wire:click.self="cancel">
-                <section class="my-6 max-h-[calc(100vh-3rem)] w-full max-w-3xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-5 shadow-xl sm:p-6">
-                    <div class="mb-5 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-ifg-600">{{ $editingId ? 'Editar evento' : 'Novo evento' }}</p>
-                            <h2 class="mt-1 text-lg font-semibold text-gray-900">Informações da agenda</h2>
-                        </div>
-                        <button type="button" wire:click="cancel" class="rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:bg-gray-50 hover:text-gray-700">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        </button>
-                    </div>
-
-                    <form wire:submit.prevent="save" class="grid gap-4 md:grid-cols-2">
-                        <div class="md:col-span-2">
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Título *</label>
-                            <input wire:model="titulo" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20" placeholder="Nome do evento">
-                            @error('titulo') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Subtítulo</label>
-                            <input wire:model="subtitulo" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Tipo *</label>
-                            <select wire:model="tipo" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-ifg-500">
-                                <option value="inventario">Inventário</option>
-                                <option value="manutencao">Manutenção</option>
-                                <option value="reserva">Reserva</option>
-                                <option value="treinamento">Treinamento</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Início *</label>
-                            <input wire:model="data_inicio" type="datetime-local" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                            @error('data_inicio') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Fim</label>
-                            <input wire:model="data_fim" type="datetime-local" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                            @error('data_fim') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Local</label>
-                            <input wire:model="local" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20" placeholder="Laboratório, sala...">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Responsável</label>
-                            <input wire:model="responsavel" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Status *</label>
-                            <select wire:model="status" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-ifg-500">
-                                <option value="em_breve">Em breve</option>
-                                <option value="inscricoes_abertas">Inscrições abertas</option>
-                                <option value="acontecendo">Acontecendo</option>
-                                <option value="encerrado">Encerrado</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Imagem de capa</label>
-                            <input wire:model="imagem_capa" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-200 bg-gray-50 text-xs file:mr-3 file:border-0 file:bg-ifg-50 file:px-3 file:py-2 file:text-xs file:font-medium file:text-ifg-700">
-                            @error('imagem_capa') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Site do evento</label>
-                            <input wire:model="link_externo" type="url" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20" placeholder="https://...">
-                            @error('link_externo') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Participações</label>
-                            <input wire:model="participacoes" type="number" min="0" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Alunos envolvidos</label>
-                            <input wire:model="alunos_envolvidos" type="number" min="0" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20">
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label class="mb-1 block text-xs font-semibold text-gray-700">Descrição</label>
-                            <textarea wire:model="descricao" rows="4" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 transition focus:border-ifg-500 focus:ring-2 focus:ring-ifg-500/20" placeholder="Detalhes do evento..."></textarea>
-                        </div>
-
-                        <div class="flex justify-end gap-2 border-t border-gray-100 pt-4 md:col-span-2">
-                            <button type="button" wire:click="cancel" class="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
-                                Cancelar
-                            </button>
-                            <button type="submit" class="rounded-lg bg-ifg-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ifg-700">
-                                {{ $editingId ? 'Atualizar evento' : 'Salvar evento' }}
-                            </button>
-                        </div>
-                    </form>
-                </section>
-            </div>
-        @endif
-
-        {{-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO --}}
-        @if ($showDeleteModal)
-            <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-4" wire:click.self="cancelDelete">
-                <div class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-                    <div class="flex items-start gap-3">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
-                            <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="text-sm font-semibold text-gray-900">Excluir evento</h3>
-                            <p class="mt-1 text-xs text-gray-500">Deseja realmente excluir o evento <strong class="text-gray-700">{{ $deleteTitle }}</strong>? Esta ação não pode ser desfeita.</p>
-                        </div>
-                    </div>
-                    <div class="mt-5 flex justify-end gap-2">
-                        <button type="button" wire:click="cancelDelete" class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50">Cancelar</button>
-                        <button type="button" wire:click="delete" class="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700">Excluir</button>
+                    <div>
+                        <div class="card-title">Eventos em números</div>
+                        <div class="card-subtitle">Panorama da agenda acadêmica</div>
                     </div>
                 </div>
-            </div>
-        @endif
-        <div>
-            {{-- SEÇÃO DE GERENCIAMENTO DE CONQUISTAS --}}
-            <div class="mt-8 border-t border-gray-200 pt-8">
-                <livewire:eventos.conquista />
-            </div>
-
+                <div class="grid grid-cols-2 gap-3">
+                    @foreach ([
+                        ['Eventos', $totalEventos, 'calendar', 'bg-ifg-50 text-ifg-700'],
+                        ['Categorias', $categorias, 'grid', 'bg-blue-50 text-blue-700'],
+                        ['Laboratórios', $laboratorios, 'flask', 'bg-amber-50 text-amber-700'],
+                        ['Responsáveis', $responsaveis, 'users', 'bg-purple-50 text-purple-700'],
+                    ] as [$label, $value, $icon, $classes])
+                        <div wire:key="stat-{{ $label }}" class="rounded-xl p-4 {{ $classes }}">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-{{ $icon }}" /></svg>
+                            <div class="mt-4 font-mono text-2xl font-semibold">{{ $value }}</div>
+                            <div class="mt-1 text-xs font-medium">{{ $label }}</div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-4 rounded-xl border border-ifg-100 bg-ifg-50/70 p-4">
+                    <div class="text-xs font-semibold text-ifg-800">Organização e transparência</div>
+                    <p class="mt-1 text-xs leading-relaxed text-ifg-700">
+                        Centralize a programação dos laboratórios e mantenha toda a comunidade acadêmica informada.
+                    </p>
+                </div>
+            </section>
         </div>
+    @endif
 
+    {{-- Modal de formulário --}}
+    @if ($showForm)
+        <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/40 p-4" wire:click.self="cancel">
+            <section class="my-6 max-h-[calc(100vh-3rem)] w-full max-w-3xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
+                <div class="mb-5 flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="card-icon">
+                            <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-calendar" /></svg>
+                        </div>
+                        <div>
+                            <h2 class="card-title">{{ $editingId ? 'Editar evento' : 'Novo evento' }}</h2>
+                            <p class="card-subtitle">Informações da agenda</p>
+                        </div>
+                    </div>
+                    <button type="button" wire:click="cancel" class="app-icon-button" aria-label="Fechar">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
 
+                <form wire:submit.prevent="save" class="grid gap-4 md:grid-cols-2">
+                    <div class="md:col-span-2">
+                        <label class="form-label">Título *</label>
+                        <input wire:model="titulo" class="form-input" placeholder="Nome do evento">
+                        @error('titulo') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
 
-    </div>
+                    <div>
+                        <label class="form-label">Subtítulo</label>
+                        <input wire:model="subtitulo" class="form-input">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Tipo *</label>
+                        <select wire:model="tipo" class="form-input">
+                            <option value="inventario">Inventário</option>
+                            <option value="manutencao">Manutenção</option>
+                            <option value="reserva">Reserva</option>
+                            <option value="treinamento">Treinamento</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Início *</label>
+                        <input wire:model="data_inicio" type="datetime-local" class="form-input">
+                        @error('data_inicio') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="form-label">Fim</label>
+                        <input wire:model="data_fim" type="datetime-local" class="form-input">
+                        @error('data_fim') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="form-label">Local</label>
+                        <input wire:model="local" class="form-input" placeholder="Laboratório, sala...">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Responsável</label>
+                        <input wire:model="responsavel" class="form-input">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Status *</label>
+                        <select wire:model="status" class="form-input">
+                            <option value="em_breve">Em breve</option>
+                            <option value="inscricoes_abertas">Inscrições abertas</option>
+                            <option value="acontecendo">Acontecendo</option>
+                            <option value="encerrado">Encerrado</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Imagem de capa</label>
+                        <input wire:model="imagem_capa" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-gray-200 bg-white text-xs text-gray-600 file:mr-3 file:border-0 file:bg-ifg-50 file:px-3 file:py-2 file:text-xs file:font-medium file:text-ifg-700">
+                        @error('imagem_capa') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="form-label">Site do evento</label>
+                        <input wire:model="link_externo" type="url" class="form-input" placeholder="https://...">
+                        @error('link_externo') <p class="form-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="form-label">Participações</label>
+                        <input wire:model="participacoes" type="number" min="0" class="form-input">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Alunos envolvidos</label>
+                        <input wire:model="alunos_envolvidos" type="number" min="0" class="form-input">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="form-label">Descrição</label>
+                        <textarea wire:model="descricao" rows="4" class="form-input" placeholder="Detalhes do evento..."></textarea>
+                    </div>
+
+                    <div class="form-actions md:col-span-2">
+                        <button type="button" wire:click="cancel" class="secondary-button py-2">Cancelar</button>
+                        <button type="submit" class="primary-button py-2">{{ $editingId ? 'Atualizar evento' : 'Salvar evento' }}</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    @endif
+
+    {{-- Modal de confirmação de exclusão --}}
+    @if ($showDeleteModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-4" wire:click.self="cancelDelete">
+            <div class="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
+                        <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-semibold text-gray-900">Excluir evento</h3>
+                        <p class="mt-1 text-xs text-gray-500">Deseja realmente excluir o evento <strong class="text-gray-700">{{ $deleteTitle }}</strong>? Esta ação não pode ser desfeita.</p>
+                    </div>
+                </div>
+                <div class="mt-5 flex justify-end gap-2">
+                    <button type="button" wire:click="cancelDelete" class="secondary-button">Cancelar</button>
+                    <button type="button" wire:click="delete" class="danger-button">Excluir</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Conquistas --}}
+    <livewire:eventos.conquista />
 </div>
