@@ -1,10 +1,5 @@
-
-
-import Alpine from 'alpinejs';
-
-window.Alpine = Alpine;
-
-Alpine.start();
+// O Alpine é carregado e iniciado pelo Livewire (v4). Iniciar outra instância aqui
+// quebra wire:click, wire:model e $wire ("Detected multiple instances of Alpine").
 
 // Rótulos das tabelas responsivas: copia o texto de cada <th> para o data-label do <td> correspondente.
 // Reaplica quando o Livewire troca o conteúdo da página.
