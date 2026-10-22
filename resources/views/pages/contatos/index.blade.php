@@ -8,7 +8,6 @@
 
         <div class="mx-auto max-w-5xl space-y-16 relative z-10">
             
-            <!-- Cabeçalho da Página -->
             <div class="text-center space-y-4">
                 <p class="text-sm font-bold uppercase tracking-widest text-[#0B3B24] opacity-80">Conecte-se conosco</p>
                 <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight">
@@ -19,10 +18,8 @@
                 </p>
             </div>
 
-            <!-- Grid de Contatos -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
                 
-                <!-- Card WhatsApp -->
                 <a href="https://wa.me/5500000000000" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl hover:border-[#25D366] transition-all duration-300 hover:-translate-y-2">
                     <div class="w-16 h-16 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mb-5 group-hover:bg-[#25D366] group-hover:text-white transition-colors duration-300 shadow-inner">
                         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -36,7 +33,6 @@
                     <span class="mt-6 text-sm font-semibold text-[#25D366] opacity-0 group-hover:opacity-100 transition-opacity">Iniciar conversa &rarr;</span>
                 </a>
 
-                <!-- Card Instagram -->
                 <a href="https://ig.me/m/ifmaker_uruacu" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 hover:border-pink-500 relative overflow-hidden">
                     <div class="w-16 h-16 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mb-5 group-hover:bg-gradient-to-r group-hover:from-[#833ab4] group-hover:via-[#fd1d1d] group-hover:to-[#fcb045] group-hover:text-white transition-all duration-500 shadow-inner">
                         <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,7 +46,6 @@
                     <span class="mt-6 text-sm font-semibold text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity">Acessar perfil &rarr;</span>
                 </a>
 
-                <!-- Card LinkedIn -->
                 <a href="https://www.linkedin.com/in/ifmaker-urua%C3%A7u-128623241/" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center p-8 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl hover:border-[#0A66C2] transition-all duration-300 hover:-translate-y-2">
                     <div class="w-16 h-16 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mb-5 group-hover:bg-[#0A66C2] group-hover:text-white transition-colors duration-300 shadow-inner">
                         <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
