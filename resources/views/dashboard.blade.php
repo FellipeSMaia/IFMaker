@@ -172,7 +172,7 @@ new #[Layout('layouts.app')] class extends Component
         @endforeach
     </section>
 
-    <section class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {{-- Status do inventário --}}
         <article class="card">
             <div class="card-heading">
@@ -230,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component
         </article>
 
         {{-- Atividade recente --}}
-        <article class="card">
+        <article class="card lg:col-span-2 xl:col-span-1">
             <div class="card-heading">
                 <h2 class="card-title">Atividade Recente</h2>
             </div>

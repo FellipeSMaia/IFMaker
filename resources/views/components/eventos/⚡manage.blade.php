@@ -331,7 +331,7 @@ new #[Layout('layouts.app')] class extends Component
     </section>
 
     {{-- Filtros, busca e ações --}}
-    <div class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
         <div class="filter-group">
             @foreach (['all', 'inventario', 'manutencao', 'reserva', 'treinamento'] as $type)
                 <button

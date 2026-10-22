@@ -37,18 +37,25 @@
     }
 @endphp
 
-<aside class="app-sidebar">
-    <a href="{{ route('dashboard') }}" class="app-brand">
-        <div class="app-brand-mark">
-            <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M9.75 2.25a.75.75 0 0 0-.75.75V9L4.414 14.586A2.25 2.25 0 0 0 4 16.02V18A2.25 2.25 0 0 0 6.25 20.25h11.5A2.25 2.25 0 0 0 20 18v-1.98a2.25 2.25 0 0 0-.414-1.434L15 9V3a.75.75 0 0 0-.75-.75h-4.5Zm5.625 7.894-3.375-4.5V4.5h-3v1.144l-3.375 4.5A.75.75 0 0 0 6 10.5v.75h12v-.75a.75.75 0 0 0-.375-.356l-.25-.35Z" clip-rule="evenodd" />
+<aside class="app-sidebar" :class="{ 'is-open': sidebarOpen }">
+    <div class="app-brand">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-3">
+            <div class="app-brand-mark">
+                <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M9.75 2.25a.75.75 0 0 0-.75.75V9L4.414 14.586A2.25 2.25 0 0 0 4 16.02V18A2.25 2.25 0 0 0 6.25 20.25h11.5A2.25 2.25 0 0 0 20 18v-1.98a2.25 2.25 0 0 0-.414-1.434L15 9V3a.75.75 0 0 0-.75-.75h-4.5Zm5.625 7.894-3.375-4.5V4.5h-3v1.144l-3.375 4.5A.75.75 0 0 0 6 10.5v.75h12v-.75a.75.75 0 0 0-.375-.356l-.25-.35Z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <div class="truncate text-sm font-semibold leading-tight text-white">IFMaker</div>
+                <div class="truncate text-xs leading-tight text-sidebar-text">Gestão de Laboratórios</div>
+            </div>
+        </a>
+        <button type="button" class="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sidebar-text transition-colors hover:bg-sidebar-hover hover:text-white lg:hidden" @click="sidebarOpen = false" aria-label="Fechar menu">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
-        </div>
-        <div class="min-w-0">
-            <div class="truncate text-sm font-semibold leading-tight text-white">IFMaker</div>
-            <div class="truncate text-xs leading-tight text-sidebar-text">Gestão de Laboratórios</div>
-        </div>
-    </a>
+        </button>
+    </div>
 
     <nav class="app-nav" aria-label="Menu principal">
         <div class="app-nav-label">Menu Principal</div>

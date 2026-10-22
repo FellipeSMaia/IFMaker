@@ -57,8 +57,21 @@
 /* Componentes do design "Inventário Maker" (Figma Make). */
 @layer components {
     /* Shell administrativo */
+    /* Sidebar: gaveta deslizante no celular/tablet, fixa a partir de lg */
     .app-sidebar {
-        @apply fixed inset-y-0 left-0 z-20 flex w-64 flex-col bg-sidebar;
+        @apply fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out lg:translate-x-0;
+    }
+
+    .app-sidebar.is-open {
+        @apply translate-x-0 shadow-2xl lg:shadow-none;
+    }
+
+    .app-sidebar-overlay {
+        @apply fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px] lg:hidden;
+    }
+
+    .app-menu-button {
+        @apply -ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 lg:hidden;
     }
 
     .app-brand {
@@ -94,7 +107,7 @@
     }
 
     .app-topbar {
-        @apply fixed left-64 right-0 top-0 z-10 flex h-14 items-center gap-4 border-b border-gray-200 bg-white px-6;
+        @apply fixed left-0 right-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-4 sm:gap-4 sm:px-6 lg:left-64;
     }
 
     .app-search {
@@ -102,7 +115,7 @@
     }
 
     .app-search-input {
-        @apply w-56 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-9 pr-4 text-sm transition-all placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ifg-500;
+        @apply w-32 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-9 pr-3 text-sm transition-all sm:w-56 sm:pr-4 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ifg-500;
     }
 
     .app-icon-button {
@@ -110,11 +123,11 @@
     }
 
     .app-main {
-        @apply ml-64 min-h-screen pt-14;
+        @apply min-h-screen min-w-0 pt-14 lg:ml-64;
     }
 
     .app-content {
-        @apply max-w-7xl p-6;
+        @apply min-w-0 p-4 sm:p-6;
     }
 
     /* Blocos de página */
@@ -205,6 +218,74 @@
 
     .data-table tbody tr:nth-child(even) {
         @apply bg-gray-50/30;
+    }
+
+    /* Celular: cada linha da tabela vira um cartão "rótulo: valor" (rótulos via data-label, ver app.js) */
+    @media (max-width: 767.98px) {
+        .data-table-card {
+            @apply overflow-visible rounded-none border-0 bg-transparent;
+        }
+
+        .data-table,
+        .data-table tbody,
+        .data-table tr,
+        .data-table td {
+            display: block;
+            min-width: 0 !important;
+            width: 100%;
+        }
+
+        .data-table thead {
+            @apply sr-only;
+        }
+
+        .data-table tbody {
+            @apply space-y-3;
+        }
+
+        .data-table tbody tr {
+            @apply rounded-xl border border-gray-200 bg-white p-2 shadow-sm;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            @apply bg-white;
+        }
+
+        .data-table td {
+            display: grid;
+            grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+            column-gap: 1rem;
+            @apply items-center border-0 px-2 py-1.5 text-right;
+            white-space: normal !important;
+            max-width: none !important;
+        }
+
+        .data-table td[data-label]::before {
+            content: attr(data-label);
+            grid-column: 1;
+            grid-row: 1;
+            font-family: var(--font-sans);
+            @apply text-left text-xs font-medium text-gray-400;
+        }
+
+        .data-table td[data-label=""]::before,
+        .data-table td:not([data-label])::before {
+            content: none;
+        }
+
+        .data-table td[colspan] {
+            @apply block text-center;
+        }
+
+        .data-table td > * {
+            @apply min-w-0;
+            grid-column: 2;
+            justify-self: end;
+        }
+
+        .data-table td .truncate {
+            @apply whitespace-normal;
+        }
     }
 
     .status-badge {
