@@ -7,10 +7,15 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
+        @include('layouts.theme-init')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
     <body class="bg-[#f5f7f6] font-sans text-gray-900 antialiased">
+        <div class="absolute right-4 top-4 z-30">
+            <x-theme-toggle />
+        </div>
+
         <div class="flex min-h-screen">
             {{-- Painel da marca, no mesmo tom da sidebar do painel administrativo --}}
             <aside class="relative hidden w-[26rem] shrink-0 flex-col justify-between overflow-hidden bg-sidebar p-10 lg:flex">

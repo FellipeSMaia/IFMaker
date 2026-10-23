@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ config('app.name', 'Laravel') }}</title>
+        @include('layouts.theme-init')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-[#f5f7f6] font-sans antialiased text-gray-900">
@@ -52,6 +53,7 @@
                 @if (request()->routeIs('inventario*'))
                     @livewire('search-item')
                 @endif
+                <x-theme-toggle />
                 @can('manage-monitors')
                     @livewire('loan-notifications')
                 @endcan
