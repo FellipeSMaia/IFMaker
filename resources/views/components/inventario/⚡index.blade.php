@@ -93,9 +93,9 @@ new #[Layout('layouts.app')] class extends Component
     }
 
     #[Computed]
-    public function itens(): Collection
+    public function itens()
     {
-        return $this->baseQuery()->get();
+        return $this->baseQuery()->paginate(10);
     }
 
     protected function baseQuery()
@@ -198,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>Patrimônio</th>
                     <th>Equipamento</th>
                     <th>Categoria</th>
                     <th class="!text-center">Qtd.</th>
@@ -262,6 +262,10 @@ new #[Layout('layouts.app')] class extends Component
         @if ($this->itens->isEmpty())
             <div class="empty-state">Nenhum item encontrado.</div>
         @endif
+
+        <div class="p-4 border-t border-gray-200">
+            {{ $this->itens->links() }}
+        </div>
     </div>
 
     <x-confirm-modal

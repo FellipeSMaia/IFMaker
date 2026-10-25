@@ -99,7 +99,7 @@
                 <p class="mt-5 max-w-2xl text-sm leading-relaxed text-white/65">Um laboratório de criação aberto à comunidade acadêmica, onde diferentes áreas se encontram para desenvolver projetos, compartilhar conhecimentos e construir soluções.</p>
             </div>
             <div class="flex flex-wrap gap-3">
-                <a href="{{ route('eventos.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-ifg-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-ifg-400">Ver próximos eventos</a>
+                <a href="{{ route('eventos') }}" class="inline-flex items-center gap-2 rounded-lg bg-ifg-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-ifg-400">Ver próximos eventos</a>
                 <a href="{{ url('/contatos') }}" class="rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15">Fale conosco</a>
             </div>
         </div>

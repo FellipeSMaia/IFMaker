@@ -9,7 +9,7 @@ use Livewire\Component;
 use App\Models\Conquista;
 
 
-new #[Layout('layouts.public')] class extends Component
+new class extends Component
 {
     public string $search = '';
     public string $tipo = 'todos';

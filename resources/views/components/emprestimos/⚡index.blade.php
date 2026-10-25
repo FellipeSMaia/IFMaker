@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-new #[Layout('layouts.app')] class extends Component
+new class extends Component
 {
     public string $search = '';
 
@@ -164,9 +164,4 @@ new #[Layout('layouts.app')] class extends Component
         </div>
     </div>
 
-    <section class="data-table-card">
-        <livewire:emprestimos.historico />
-    </section>
-
-    <livewire:emprestimos.detalhes />
 </div>

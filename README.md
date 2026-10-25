@@ -1,58 +1,165 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IFMaker — Sistema de Gestão e Controle de Inventário
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web desenvolvido para auxiliar na gestão e no controle dos equipamentos e materiais do laboratório IFMaker do Instituto Federal de Goiás (IFG) – Câmpus Uruaçu.
 
-## About Laravel
+O projeto tem como objetivo centralizar as informações do inventário, facilitar o acompanhamento dos empréstimos e registrar as movimentações dos itens, contribuindo para a organização, a rastreabilidade e a preservação do histórico de utilização dos recursos do laboratório.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Objetivos do projeto
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Centralizar o cadastro e o gerenciamento dos itens do inventário.
+- Facilitar a consulta e a localização dos equipamentos e materiais.
+- Controlar os empréstimos e acompanhar sua situação.
+- Registrar o histórico de movimentações do inventário.
+- Organizar as informações de notas fiscais e documentos relacionados aos itens.
+- Disponibilizar relatórios para auxiliar no acompanhamento e na gestão do laboratório.
+- Divulgar atividades, eventos e projetos relacionados ao IFMaker.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades
 
-## Learning Laravel
+- **Inventário:** cadastro, consulta, pesquisa, edição e exclusão de itens.
+- **Empréstimos:** gerenciamento e acompanhamento dos empréstimos de materiais e equipamentos.
+- **Histórico de movimentações:** registro e consulta das operações relacionadas aos itens e aos empréstimos.
+- **Relatórios em PDF:** geração de relatórios do histórico com opções de filtragem.
+- **Notas fiscais:** cadastro e consulta de informações e documentos fiscais associados ao inventário.
+- **Eventos:** página destinada à divulgação de eventos, atividades, projetos e registros relacionados ao IFMaker.
+- **Autenticação e controle de acesso:** acesso ao sistema com permissões conforme o perfil do usuário.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tecnologias utilizadas
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **PHP** — linguagem de programação do backend.
+- **Laravel** — framework para desenvolvimento da aplicação web.
+- **Livewire 4** — construção de interfaces dinâmicas utilizando componentes integrados ao Laravel.
+- **Blade** — mecanismo de templates para as páginas da aplicação.
+- **JavaScript** — funcionalidades e interações no frontend.
+- **Tailwind CSS** — estilização e construção da interface.
+- **MySQL** — sistema gerenciador de banco de dados.
+- **Vite e npm** — gerenciamento e compilação dos recursos do frontend.
+- **Composer** — gerenciamento das dependências PHP.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Requisitos para execução
 
-## Agentic Development
+Antes de iniciar, certifique-se de ter instalado:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP em versão compatível com o projeto.
+- Composer.
+- Node.js e npm.
+- MySQL.
+- Git.
+
+## Instalação e configuração
+
+### 1. Clone o repositório
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/FellipeSMaia/IFMaker.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Entre na pasta do projeto:
 
-## Contributing
+```bash
+cd IFMaker
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Instale as dependências
 
-## Code of Conduct
+Instale as dependências do PHP:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+Instale as dependências do frontend:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm install
+```
 
-## License
+### 3. Configure as variáveis de ambiente
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Crie o arquivo `.env` a partir do arquivo de exemplo:
+
+```bash
+copy .env.example .env
+```
+
+Gere a chave da aplicação:
+
+```bash
+php artisan key:generate
+```
+
+### 4. Configure o banco de dados
+
+Crie um banco de dados MySQL para o projeto e configure as variáveis correspondentes no arquivo `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=inventario
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Ajuste o nome do banco, o usuário e a senha conforme seu ambiente.
+
+### 5. Execute as migrações
+
+```bash
+php artisan migrate
+```
+
+Esse comando cria as tabelas definidas nas migrações do projeto.
+
+Se a aplicação exigir dados iniciais, execute os seeders disponíveis conforme a configuração do projeto.
+
+### 6. Inicie a aplicação
+
+Em um terminal, inicie o servidor Laravel:
+
+```bash
+php artisan serve
+```
+
+Em outro terminal, inicie o Vite:
+
+```bash
+npm run dev
+```
+
+Acesse o endereço local apresentado pelo Laravel, normalmente:
+
+http://127.0.0.1:8000
+
+## Estrutura geral do projeto
+
+A aplicação segue a estrutura de diretórios do Laravel, com componentes Livewire responsáveis pelas interações da interface.
+
+- `app/` — modelos, componentes, controladores e regras da aplicação.
+- `resources/views/` — páginas Blade e elementos visuais.
+- `resources/js/` — recursos JavaScript.
+- `resources/css/` — estilos da aplicação.
+- `routes/` — definição das rotas.
+- `database/migrations/` — estrutura e evolução do banco de dados.
+- `database/seeders/` — configuração de dados iniciais, quando disponíveis.
+- `tests/` — testes automatizados existentes no projeto.
+
+## Testes
+
+O sistema pode ser avaliado por meio de testes funcionais das principais operações, incluindo cadastro, edição, exclusão e pesquisa de itens, gerenciamento de empréstimos, consulta do histórico, geração de relatórios e controle de acesso.
+
+Os testes devem verificar se as funcionalidades atendem aos comportamentos esperados e se as operações realizadas são refletidas corretamente no sistema.
+
+## Contexto acadêmico
+
+Este projeto está relacionado ao Trabalho de Conclusão de Curso (TCC) em Análise e Desenvolvimento de Sistemas, com foco no desenvolvimento de uma solução web para apoiar a gestão do inventário do laboratório IFMaker do IFG – Câmpus Uruaçu.
+
+A proposta busca substituir controles dispersos por uma aplicação centralizada, contribuindo para a organização das informações, o acompanhamento da utilização dos recursos e a transparência das movimentações do laboratório.
+
+## Repositório
+
+Código-fonte: https://github.com/FellipeSMaia/IFMaker
+
+---
+
+Desenvolvido como projeto acadêmico para o IFG – Câmpus Uruaçu.

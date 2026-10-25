@@ -350,7 +350,7 @@ new #[Layout('layouts.app')] class extends Component
                 <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#event-icon-search" /></svg>
                 <input wire:model.live.debounce.300ms="search" type="search" placeholder="Buscar eventos..." class="app-search-input w-52">
             </label>
-            <a href="{{ route('eventos.index') }}" target="_blank" class="secondary-button py-2">Ver página pública</a>
+            <a href="{{ route('eventos') }}" target="_blank" class="secondary-button py-2">Ver página pública</a>
             <button type="button" wire:click="create" class="primary-button py-2">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><use href="#event-icon-plus" /></svg>
                 Novo Evento

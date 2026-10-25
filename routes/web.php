@@ -23,8 +23,9 @@ Route::get('/sobre', function () {
 Route::livewire('/laboratorio', 'pages::laboratorio.index')
     ->name('laboratorio');
 
-Route::livewire('/eventos', 'pages::eventos.index')
-    ->name('eventos.index');
+Route::get('/eventos', function () {
+    return view('pages.eventos.index');
+})->name('eventos');
 
 Route::get('/contatos', function () {
     return view('pages.contatos.index');
@@ -38,8 +39,9 @@ Route::get('/contatos', function () {
 Route::middleware(['auth:web,monitor', 'verified'])->group(function () {
     Route::livewire('/dashboard', 'dashboard')->name('dashboard');
 
-    Route::livewire('/inventario', 'pages::inventario.index')
-        ->name('inventario');
+    Route::get('/inventario', function () {
+        return view('pages.inventario.index');
+    })->name('inventario');
 
     Route::livewire('/inventario/create', 'inventario.create')
         ->name('inventario.create');
@@ -47,13 +49,12 @@ Route::middleware(['auth:web,monitor', 'verified'])->group(function () {
     Route::livewire('/inventario/{item}/edit', 'inventario.edit')
         ->name('inventario.edit');
 
-    Route::livewire('/emprestimos', 'pages::emprestimo.index')
-        ->name('emprestimos');
+    Route::get('emprestimos', function () {
+        return view('pages.emprestimo.index');
+    })->name('emprestimos');
 
     Route::livewire('/emprestimos/create', 'emprestimos.create')
         ->name('emprestimos.create');
-
-  
 
     Route::livewire('/eventos/gerenciar', 'eventos.manage')
         ->name('eventos.manage');
