@@ -14,7 +14,7 @@
     >
         {{-- Fundo escuro --}}
         <div
-            class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm"
             @if ($cancelAction)
                 wire:click="{{ $cancelAction }}"
             @endif
@@ -22,17 +22,17 @@
 
         {{-- Modal --}}
         <div
-            class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+            class="relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl"
         >
 
             {{-- Cabeçalho --}}
-            <div class="border-b border-gray-100 px-6 py-5">
+            <div class="border-b border-gray-100 px-5 py-4">
 
                 <div class="flex items-center gap-4">
 
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100">
                         <svg
-                            class="h-6 w-6 text-red-600"
+                            class="h-5 w-5 text-red-600"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -47,11 +47,11 @@
                     </div>
 
                     <div>
-                        <h2 class="text-lg font-semibold text-gray-900">
+                        <h2 class="text-sm font-semibold text-gray-900">
                             {{ $title }}
                         </h2>
 
-                        <p class="text-sm text-gray-500">
+                        <p class="mt-0.5 text-xs text-gray-500">
                             Esta ação não poderá ser desfeita.
                         </p>
                     </div>
@@ -62,9 +62,9 @@
 
 
             {{-- Mensagem --}}
-            <div class="px-6 py-5">
+            <div class="px-5 py-4">
 
-                <p class="text-sm leading-6 text-gray-600">
+                <p class="text-sm leading-relaxed text-gray-600">
                     {{ $message }}
                 </p>
 
@@ -72,14 +72,14 @@
 
 
             {{-- Botões --}}
-            <div class="flex justify-end gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4">
+            <div class="flex justify-end gap-2 border-t border-gray-100 bg-gray-50/60 px-5 py-3">
 
                 <button
                     type="button"
                     @if ($cancelAction)
                         wire:click="{{ $cancelAction }}"
                     @endif
-                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                    class="secondary-button"
                 >
                     {{ $cancelText }}
                 </button>
@@ -92,7 +92,7 @@
                         wire:loading.attr="disabled"
                         wire:target="{{ $confirmAction }}"
                     @endif
-                    class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="danger-button"
                 >
 
                     <span

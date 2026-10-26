@@ -17,17 +17,37 @@
     --color-sidebar-active: #1e5238;
     --color-sidebar-text: #a3c9b4;
     --color-sidebar-text-active: #ffffff;
+    --page-bg: #f5f7f6;
+    --surface: #ffffff;
 }
 
-.text-ifg-600 { color: var(--color-ifg-600); }
-.bg-ifg-600 { background-color: var(--color-ifg-600); }
+html[data-theme="dark"] {
+    --page-bg: #0b120f;
+    --surface: #121c18;
+    color-scheme: dark;
+}
+
+html[data-theme="contrast"] {
+    --page-bg: #000000;
+    --surface: #000000;
+    color-scheme: dark;
+}
 
 [x-cloak] {
     display: none !important;
 }
 
-* {
-    box-sizing: border-box;
+@layer base {
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--page-bg);
+        color: rgb(var(--c-gray-900));
+        margin: 0;
+    }
 }
 
 ::-webkit-scrollbar {
@@ -48,9 +68,368 @@
     background: #9ca3af;
 }
 
-body {
-    font-family: var(--font-sans);
-    background-color: #f5f7f6;
-    color: #111827;
-    margin: 0;
+/* Componentes do design "Inventário Maker" (Figma Make). */
+@layer components {
+    /* Shell administrativo */
+    /* Sidebar: gaveta deslizante no celular/tablet, fixa a partir de lg */
+    .app-sidebar {
+        @apply fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out lg:translate-x-0;
+    }
+
+    .app-sidebar.is-open {
+        @apply translate-x-0 shadow-2xl lg:shadow-none;
+    }
+
+    .app-sidebar-overlay {
+        @apply fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px] lg:hidden;
+    }
+
+    .app-menu-button {
+        @apply -ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 lg:hidden;
+    }
+
+    .app-brand {
+        @apply flex items-center gap-3 border-b border-white/10 px-5 py-5;
+    }
+
+    .app-brand-mark {
+        @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ifg-600 text-white;
+    }
+
+    .app-nav {
+        @apply flex-1 space-y-0.5 overflow-y-auto px-3 py-4;
+    }
+
+    .app-nav-label {
+        @apply px-2 pb-2 text-xs font-medium uppercase tracking-widest text-sidebar-text/50;
+    }
+
+    .app-nav-link {
+        @apply flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-sidebar-text transition-all duration-150 hover:bg-sidebar-hover;
+    }
+
+    .app-nav-link.is-active {
+        @apply bg-sidebar-active text-white hover:bg-sidebar-active;
+    }
+
+    .app-profile {
+        @apply border-t border-white/10 px-4 py-4;
+    }
+
+    .app-avatar {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ifg-600 text-xs font-semibold text-white;
+    }
+
+    .app-topbar {
+        @apply fixed left-0 right-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-gray-200 bg-[var(--surface)] px-4 sm:gap-4 sm:px-6 lg:left-64;
+    }
+
+    .app-search {
+        @apply relative;
+    }
+
+    .app-search-input {
+        @apply w-32 rounded-lg border border-gray-200 bg-gray-50 py-1.5 pl-9 pr-3 text-sm transition-all sm:w-56 sm:pr-4 placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-ifg-500;
+    }
+
+    .app-icon-button {
+        @apply relative rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100;
+    }
+
+    .app-main {
+        @apply min-h-screen min-w-0 pt-14 lg:ml-64;
+    }
+
+    .app-content {
+        @apply min-w-0 p-4 sm:p-6;
+    }
+
+    /* Blocos de página */
+    .page-stack {
+        @apply space-y-6;
+    }
+
+    .page-stack-sm {
+        @apply space-y-4;
+    }
+
+    .page-actions {
+        @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    .filter-group {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .filter-button {
+        @apply rounded-lg border border-gray-200 bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-gray-500 transition-all hover:border-ifg-300 hover:text-ifg-700;
+    }
+
+    .filter-button.is-active {
+        @apply border-ifg-600 bg-ifg-600 text-white hover:text-white;
+    }
+
+    .primary-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ifg-600 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ifg-700 focus:outline-none focus:ring-2 focus:ring-ifg-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .secondary-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-ifg-300 hover:text-ifg-700 focus:outline-none focus:ring-2 focus:ring-ifg-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .danger-button {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .card {
+        @apply rounded-xl border border-gray-200 bg-[var(--surface)] p-5;
+    }
+
+    .card-heading {
+        @apply mb-4 flex items-center justify-between gap-3;
+    }
+
+    .card-title {
+        @apply text-sm font-semibold text-gray-900;
+    }
+
+    .card-subtitle {
+        @apply text-xs text-gray-500;
+    }
+
+    .card-link {
+        @apply text-xs font-medium text-ifg-600 hover:underline;
+    }
+
+    .card-icon {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ifg-50 text-ifg-700;
+    }
+
+    /* Seletor de tema (claro / escuro / alto contraste) */
+    .theme-menu {
+        @apply absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-gray-200 bg-[var(--surface)] p-1 shadow-xl;
+    }
+
+    .theme-option {
+        @apply flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100;
+    }
+
+    .theme-option[aria-checked="true"] {
+        @apply bg-ifg-50 font-medium text-gray-900;
+    }
+
+    .theme-option .theme-check {
+        @apply ml-auto hidden h-4 w-4 text-ifg-600;
+    }
+
+    .theme-option[aria-checked="true"] .theme-check {
+        @apply block;
+    }
+
+    /* Tabelas */
+    .data-table-card {
+        @apply overflow-x-auto rounded-xl border border-gray-200 bg-[var(--surface)];
+    }
+
+    .data-table {
+        @apply w-full text-sm;
+    }
+
+    .data-table thead tr {
+        @apply border-b border-gray-100 bg-gray-50/60;
+    }
+
+    .data-table th {
+        @apply px-4 py-3 text-left text-xs font-medium text-gray-500;
+    }
+
+    .data-table td {
+        @apply px-4 py-3 text-gray-600;
+    }
+
+    .data-table tbody tr {
+        @apply border-b border-gray-50 transition-colors hover:bg-gray-50/50;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+        @apply bg-gray-50/30;
+    }
+
+    /* Celular: cada linha da tabela vira um cartão "rótulo: valor" (rótulos via data-label, ver app.js) */
+    @media (max-width: 767.98px) {
+        .data-table-card {
+            @apply overflow-visible rounded-none border-0 bg-transparent;
+        }
+
+        .data-table,
+        .data-table tbody,
+        .data-table tr,
+        .data-table td {
+            display: block;
+            min-width: 0 !important;
+            width: 100%;
+        }
+
+        .data-table thead {
+            @apply sr-only;
+        }
+
+        .data-table tbody {
+            @apply space-y-3;
+        }
+
+        .data-table tbody tr {
+            @apply rounded-xl border border-gray-200 bg-[var(--surface)] p-2 shadow-sm;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            @apply bg-[var(--surface)];
+        }
+
+        .data-table td {
+            display: grid;
+            grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+            column-gap: 1rem;
+            @apply items-center border-0 px-2 py-1.5 text-right;
+            white-space: normal !important;
+            max-width: none !important;
+        }
+
+        .data-table td[data-label]::before {
+            content: attr(data-label);
+            grid-column: 1;
+            grid-row: 1;
+            font-family: var(--font-sans);
+            @apply text-left text-xs font-medium text-gray-400;
+        }
+
+        .data-table td[data-label=""]::before,
+        .data-table td:not([data-label])::before {
+            content: none;
+        }
+
+        .data-table td[colspan] {
+            @apply block text-center;
+        }
+
+        .data-table td > * {
+            @apply min-w-0;
+            grid-column: 2;
+            justify-self: end;
+        }
+
+        .data-table td .truncate {
+            @apply whitespace-normal;
+        }
+    }
+
+    .status-badge {
+        @apply inline-flex shrink-0 items-center rounded-md px-2.5 py-1 text-xs font-medium;
+    }
+
+    .empty-state {
+        @apply py-12 text-center text-sm text-gray-400;
+    }
+
+    /* Formulários */
+    .form-label {
+        @apply mb-1.5 block text-xs font-medium text-gray-600;
+    }
+
+    .form-input {
+        @apply block w-full rounded-lg border-gray-200 bg-[var(--surface)] px-3 py-2 text-sm text-gray-900 shadow-none placeholder:text-gray-400 focus:border-ifg-500 focus:outline-none focus:ring-2 focus:ring-ifg-500/20;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs text-red-600;
+    }
+
+    .form-actions {
+        @apply flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-4;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Temas escuro e alto contraste
+|--------------------------------------------------------------------------
+| As paletas já trocam via variáveis (ver tailwind.config.js). Aqui ficam só os
+| ajustes que variável não resolve: superfícies brancas, fundos arbitrários,
+| entradas nativas, backdrops e o realce do alto contraste.
+*/
+@layer base {
+    :is(html[data-theme="dark"], html[data-theme="contrast"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+        background-color: var(--surface);
+        color: rgb(var(--c-gray-900));
+        border-color: rgb(var(--c-gray-200));
+    }
+}
+
+:is(html[data-theme="dark"], html[data-theme="contrast"]) .bg-white {
+    background-color: var(--surface);
+}
+
+:is(html[data-theme="dark"], html[data-theme="contrast"]) .bg-white\/90 {
+    background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+
+:is(html[data-theme="dark"], html[data-theme="contrast"]) .bg-white\/50 {
+    background-color: color-mix(in srgb, var(--surface) 50%, transparent);
+}
+
+:is(html[data-theme="dark"], html[data-theme="contrast"]) :is(.bg-\[\#f5f7f6\], .bg-\[\#f7f9f7\]) {
+    background-color: var(--page-bg);
+}
+
+/* Fundo escuro dos modais (bg-slate-900/50) não pode virar claro junto com a paleta */
+:is(html[data-theme="dark"], html[data-theme="contrast"]) :is([class*="bg-slate-900/"], [class*="bg-gray-900/"]) {
+    background-color: rgb(0 0 0 / 0.65) !important;
+}
+
+html[data-theme="dark"] :is(.bg-slate-900, .bg-gray-900) {
+    background-color: #2a3a33;
+}
+
+html[data-theme="dark"] .app-nav-label {
+    color: rgb(var(--c-sidebar-text) / 0.75);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #3a4d44;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: #4d6458;
+}
+
+/* Alto contraste: bordas de 2px, links sublinhados e foco bem visível */
+html[data-theme="contrast"] :is(.card, .data-table-card, .filter-button, .secondary-button, .primary-button, .danger-button, .form-input, .status-badge, .theme-menu) {
+    border: 2px solid #ffffff;
+}
+
+html[data-theme="contrast"] .app-topbar {
+    border-bottom: 2px solid #ffffff;
+}
+
+html[data-theme="contrast"] .app-sidebar {
+    border-right: 2px solid #ffffff;
+}
+
+html[data-theme="contrast"] :is(.bg-slate-900, .bg-gray-900) {
+    background-color: #000000;
+    border: 2px solid #ffffff;
+}
+
+html[data-theme="contrast"] .data-table tbody tr {
+    border-bottom-color: #a3a3a3;
+}
+
+html[data-theme="contrast"] :focus-visible {
+    outline: 3px solid #ffd600 !important;
+    outline-offset: 2px;
+}
+
+html[data-theme="contrast"] :is(main, header, footer) a:not(:is(.app-nav-link, .primary-button, .secondary-button, .danger-button, .filter-button)) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }

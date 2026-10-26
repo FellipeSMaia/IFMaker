@@ -58,10 +58,11 @@ class InventarioIndexTest extends TestCase
         ]);
 
         Livewire::actingAs($user)
-            ->test('pages::inventario.index')
+            ->test('inventario.index')
             ->call('deleteItem', $item->id);
 
-        $this->assertDatabaseMissing('itens', ['id' => $item->id]);
+        $this->assertNull(Item::find($item->id));
+        $this->assertNotNull(Item::withTrashed()->find($item->id)?->deleted_at);
     }
 
     public function test_it_can_edit_existing_item(): void
@@ -133,5 +134,31 @@ class InventarioIndexTest extends TestCase
             'nome' => 'Item sem patrimônio 2',
             'patrimonio' => 'IF-00002',
         ]);
+    }
+
+    public function test_it_loads_inventario_create_and_edit_pages(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $item = Item::create([
+            'nome' => 'Item Página Teste',
+            'categoria' => 'ferramenta',
+            'quantidade' => 1,
+            'ativo' => 'ativo',
+            'disponibilidade' => 'disponivel',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/inventario/create')
+            ->assertOk()
+            ->assertSee('Novo item');
+
+        $this->actingAs($user)
+            ->get('/inventario/' . $item->id . '/edit')
+            ->assertOk()
+            ->assertSee('Editar item');
     }
 }

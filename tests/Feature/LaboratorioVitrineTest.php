@@ -77,7 +77,8 @@ class LaboratorioVitrineTest extends TestCase
 
         $item->delete();
 
-        $this->assertDatabaseMissing('laboratorio_itens', ['id' => $vitrine->id]);
+        $this->assertNull(LaboratorioItem::find($vitrine->id));
+        $this->assertNotNull(LaboratorioItem::withTrashed()->find($vitrine->id)?->deleted_at);
     }
 
     public function test_public_laboratorio_page_paginates_published_items(): void
@@ -99,7 +100,7 @@ class LaboratorioVitrineTest extends TestCase
             'especificacoes_tecnicas' => 'Especificações '.$item->id,
         ]));
 
-        Livewire::test('pages::laboratorio.index')
+        Livewire::test('laboratorio.index')
             ->assertSee('Equipamento vitrine 10')
             ->assertDontSee('>Equipamento vitrine 1</h2>');
     }
@@ -144,5 +145,16 @@ class LaboratorioVitrineTest extends TestCase
             ->assertSee('Item ativo disponível')
             ->assertDontSee('Item inativo oculto')
             ->assertDontSee('Item em manutenção oculto');
+    }
+
+    public function test_authenticated_user_can_access_laboratorio_manage_page(): void
+    {
+        $admin = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin, 'web')
+            ->get('/laboratorio/gerenciar')
+            ->assertOk();
     }
 }
