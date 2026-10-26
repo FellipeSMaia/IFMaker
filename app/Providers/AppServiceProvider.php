@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Item::observe(ItemObserver::class);
         Route::aliasMiddleware('admin', EnsureUserIsAdmin::class);
+        \Livewire\Livewire::component('eventos-conquista', \App\Livewire\Eventos\Conquista::class);
 
 
         Gate::define('manage-monitors', function ($user) {

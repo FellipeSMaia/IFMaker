@@ -5,7 +5,6 @@ use App\Models\NotaFiscal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use App\Http\Controllers\RelatorioHistoricoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,12 +19,8 @@ Route::get('/sobre', function () {
     return view('pages.sobre.index');
 });
 
-Route::livewire('/laboratorio', 'pages::laboratorio.index')
-    ->name('laboratorio');
 
-Route::get('/eventos', function () {
-    return view('pages.eventos.index');
-})->name('eventos');
+require __DIR__.'/modules/mural.php';
 
 Route::get('/contatos', function () {
     return view('pages.contatos.index');
@@ -37,36 +32,33 @@ Route::get('/contatos', function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth:web,monitor', 'verified'])->group(function () {
-    Route::livewire('/dashboard', 'dashboard')->name('dashboard');
 
-    Route::get('/inventario', function () {
-        return view('pages.inventario.index');
-    })->name('inventario');
 
-    Route::livewire('/inventario/create', 'inventario.create')
+    Route::view('/inventario', 'pages.inventario.index')
+        ->name('inventario');
+
+    Route::view('/inventario/create', 'pages.inventario.create')
         ->name('inventario.create');
 
-    Route::livewire('/inventario/{item}/edit', 'inventario.edit')
-        ->name('inventario.edit');
+    Route::get('/inventario/{item}/edit', function (\App\Models\Item $item) {
+        return view('pages.inventario.edit', compact('item'));
+    })->name('inventario.edit');
 
-    Route::get('emprestimos', function () {
-        return view('pages.emprestimo.index');
-    })->name('emprestimos');
 
-    Route::livewire('/emprestimos/create', 'emprestimos.create')
-        ->name('emprestimos.create');
 
-    Route::livewire('/eventos/gerenciar', 'eventos.manage')
-        ->name('eventos.manage');
 
-    Route::livewire('/notasFiscais', 'pages::notas.index')
-        ->name('notas.index');
-
-    Route::livewire('/laboratorio/gerenciar', 'laboratorio.manage')
-        ->name('laboratorio.manage');
 
 
 });
+
+
+require __DIR__.'/modules/dashboard.php';
+require __DIR__.'/modules/eventos.php';
+require __DIR__.'/modules/emprestimos.php';
+require __DIR__.'/modules/laboratorio.php';
+require __DIR__.'/modules/notas.php';
+require __DIR__.'/modules/relatorios.php';
+require __DIR__.'/modules/monitores.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -74,41 +66,7 @@ Route::middleware(['auth:web,monitor', 'verified'])->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth:web', 'verified', 'admin'])->group(function () {
-    Route::livewire('/emprestimos/manage', 'emprestimos.manage')
-        ->name('emprestimos.manage');
 
-    Route::livewire('/monitores', 'pages::monitor.index')
-        ->name('monitor');
-
-    Route::livewire('/monitores/{monitor}', 'monitores.edit')
-        ->name('monitores.show');
-
-    Route::livewire('/monitor/create', 'monitores.create')
-        ->name('monitor.create');
-
-    Route::livewire('/notas/{nota}', 'pages::notas.show')
-        ->name('notas.show');
-
-    Route::get('/notas/{nota}/arquivo', function (Request $request, NotaFiscal $nota) {
-        abort_unless($nota->caminho_arquivo && Storage::disk('public')->exists($nota->caminho_arquivo), 404);
-
-        if ($request->boolean('download')) {
-            return response()->download(Storage::disk('public')->path($nota->caminho_arquivo), basename($nota->caminho_arquivo));
-        }
-
-        return response()->file(Storage::disk('public')->path($nota->caminho_arquivo));
-    })->name('notas.arquivo');
-
-    Route::livewire(
-        '/relatorios/historico',
-        'pages::relatorios.historico'
-    )->name('relatorios.historico');
-
-    Route::get(
-        '/relatorios/historico/pdf',
-        [RelatorioHistoricoController::class, 'gerar']
-    )->name('relatorios.historico.pdf');
- 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 

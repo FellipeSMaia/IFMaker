@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Monitor;
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -16,25 +14,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            UserSeeder::class,
+            DadosTesteSeeder::class,
         ]);
 
-        Monitor::create([
-            'nome' => 'Monitor João Silva',
-            'matricula' => 'MON-001',
-            'email' => 'joao.monitor@example.com',
-            'senha' => bcrypt('password123'),
-            'status' => true,
-        ]);
-
-        Monitor::create([
-            'nome' => 'Monitor Ana Costa',
-            'matricula' => 'MON-002',
-            'email' => 'ana.monitor@example.com',
-            'senha' => bcrypt('password123'),
-            'status' => true,
-        ]);
+        if ($this->command) {
+            $this->command->newLine();
+            $this->command->info('================================================================');
+            $this->command->info(' CREDENCIAIS DE ACESSO DO SISTEMA:');
+            $this->command->info('----------------------------------------------------------------');
+            $this->command->line(' [Administradores]');
+            $this->command->line('  • admin@ifmaker.com      | Senha: password');
+            $this->command->line('  • professor@ifmaker.com  | Senha: password');
+            $this->command->line('  • test@example.com       | Senha: password');
+            $this->command->newLine();
+            $this->command->line(' [Monitores]');
+            $this->command->line('  • joao.monitor@example.com | Senha: password123 (Matrícula: MON-001)');
+            $this->command->line('  • ana.monitor@example.com  | Senha: password123 (Matrícula: MON-002)');
+            $this->command->info('================================================================');
+            $this->command->newLine();
+        }
     }
 }

@@ -12,6 +12,7 @@ class ItemObserver
 {
     public function deleting(Item $item): void
     {
+        $item->laboratorioItem()?->delete();
         $item->loadMissing('notasFiscais');
 
         foreach ($item->notasFiscais as $nota) {

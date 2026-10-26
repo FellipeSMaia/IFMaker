@@ -17,16 +17,21 @@
         <div class="mx-auto max-w-7xl space-y-5 px-5 lg:px-8">
             <div class="grid gap-5 md:grid-cols-3">
                 
-                <a href="tel:+556233578150" class="group flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:border-ifg-700">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-ifg-50 text-ifg-700 transition-colors duration-300 group-hover:text-white group-hover:bg-ifg-700">
+                <div class="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-ifg-50 text-ifg-700">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
                         </svg>
                     </span>
-                    <h3 class="mt-5 text-lg font-bold leading-snug text-gray-950 transition group-hover:text-ifg-700">Telefone</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-gray-500">Ligue para <strong>(62) 3357-8150</strong>. Atendimento em horário comercial.</p>
-                    <span class="mt-auto pt-5 text-xs font-semibold text-ifg-700">Ligar agora →</span>
-                </a>
+
+                    <h3 class="mt-5 text-lg font-bold leading-snug text-gray-950">
+                        Telefone
+                    </h3>
+
+                    <p class="mt-2 text-sm leading-relaxed text-gray-500">
+                        Ligue para <strong>(62) 3357-8150</strong>. Atendimento em horário comercial.
+                    </p>
+                </div>
                 
                 <a href="https://ig.me/m/ifmaker_uruacu" target="_blank" rel="noopener noreferrer" class="group flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:border-pink-500">
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-ifg-50 text-ifg-700 transition-colors duration-300 group-hover:text-white group-hover:bg-gradient-to-r group-hover:from-[#833ab4] group-hover:via-[#fd1d1d] group-hover:to-[#fcb045]">

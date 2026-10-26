@@ -3,7 +3,7 @@
         ['href' => url('/'), 'label' => 'Home', 'ativo' => request()->is('/')],
         ['href' => url('/sobre'), 'label' => 'Sobre Nós', 'ativo' => request()->is('sobre')],
         ['href' => url('/laboratorio'), 'label' => 'Laboratório', 'ativo' => request()->is('laboratorio')],
-        ['href' => route('eventos.index'), 'label' => 'Eventos', 'ativo' => request()->routeIs('eventos.index')],
+        ['href' => url('/mural'), 'label' => 'Mural', 'ativo' => request()->routeIs('mural')],
         ['href' => url('/contatos'), 'label' => 'Contatos', 'ativo' => request()->is('contatos')],
     ];
 @endphp
@@ -30,9 +30,6 @@
 
         <div class="flex shrink-0 items-center gap-2">
             <x-theme-toggle />
-            <a href="{{ route('dashboard') }}" class="shrink-0 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition hover:border-ifg-300 hover:text-ifg-700">
-                Área administrativa
-            </a>
         </div>
     </div>
 

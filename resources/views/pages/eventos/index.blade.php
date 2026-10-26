@@ -1,3 +1,3 @@
 <x-app-layout>
-    <livewire:eventos.index />
+    <livewire:eventos.manage />
 </x-app-layout>

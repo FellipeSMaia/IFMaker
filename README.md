@@ -1,96 +1,118 @@
 # IFMaker — Sistema de Gestão e Controle de Inventário
 
-Sistema web desenvolvido para auxiliar na gestão e no controle dos equipamentos e materiais do laboratório IFMaker do Instituto Federal de Goiás (IFG) – Câmpus Uruaçu.
+Sistema web desenvolvido para a gestão, o controle de inventário e o acompanhamento de empréstimos de equipamentos e materiais do laboratório **IFMaker** do **Instituto Federal de Goiás (IFG) – Câmpus Uruaçu**.
 
-O projeto tem como objetivo centralizar as informações do inventário, facilitar o acompanhamento dos empréstimos e registrar as movimentações dos itens, contribuindo para a organização, a rastreabilidade e a preservação do histórico de utilização dos recursos do laboratório.
+O projeto centraliza o inventário do laboratório, automatiza o fluxo de empréstimos e devoluções para a comunidade acadêmica, registra a rastreabilidade patrimonial com histórico detalhado e oferece um portal público para divulgação de eventos, conquistas, serviços e equipamentos disponíveis.
 
-## Objetivos do projeto
+---
 
-- Centralizar o cadastro e o gerenciamento dos itens do inventário.
-- Facilitar a consulta e a localização dos equipamentos e materiais.
-- Controlar os empréstimos e acompanhar sua situação.
-- Registrar o histórico de movimentações do inventário.
-- Organizar as informações de notas fiscais e documentos relacionados aos itens.
-- Disponibilizar relatórios para auxiliar no acompanhamento e na gestão do laboratório.
-- Divulgar atividades, eventos e projetos relacionados ao IFMaker.
+## Objetivos do Projeto
 
-## Funcionalidades
+- **Centralização Patrimonial:** Cadastrar, organizar e controlar máquinas, insumos, componentes e ferramentas do laboratório.
+- **Controle de Empréstimos:** Acompanhar o ciclo de vida dos empréstimos (pendente, aprovado, devolvido, atrasado, avaria ou troca).
+- **Rastreabilidade e Auditoria:** Registrar alterações de estoque e dados patrimoniais com histórico de movimentações e emissão de relatórios em PDF.
+- **Gestão de Documentos Fiscais:** Vincular notas fiscais de aquisição diretamente aos itens cadastrados.
+- **Portal Aberto à Comunidade:** Divulgar eventos, treinamentos, serviços e vitrine de equipamentos para alunos, servidores e comunidade externa.
+- **Segurança e Perfis de Acesso:** Separação entre acessos administrativos, monitores do laboratório e visualização pública.
 
-- **Inventário:** cadastro, consulta, pesquisa, edição e exclusão de itens.
-- **Empréstimos:** gerenciamento e acompanhamento dos empréstimos de materiais e equipamentos.
-- **Histórico de movimentações:** registro e consulta das operações relacionadas aos itens e aos empréstimos.
-- **Relatórios em PDF:** geração de relatórios do histórico com opções de filtragem.
-- **Notas fiscais:** cadastro e consulta de informações e documentos fiscais associados ao inventário.
-- **Eventos:** página destinada à divulgação de eventos, atividades, projetos e registros relacionados ao IFMaker.
-- **Autenticação e controle de acesso:** acesso ao sistema com permissões conforme o perfil do usuário.
+---
 
-## Tecnologias utilizadas
+## Funcionalidades Principais
 
-- **PHP** — linguagem de programação do backend.
-- **Laravel** — framework para desenvolvimento da aplicação web.
-- **Livewire 4** — construção de interfaces dinâmicas utilizando componentes integrados ao Laravel.
-- **Blade** — mecanismo de templates para as páginas da aplicação.
-- **JavaScript** — funcionalidades e interações no frontend.
-- **Tailwind CSS** — estilização e construção da interface.
-- **MySQL** — sistema gerenciador de banco de dados.
-- **Vite e npm** — gerenciamento e compilação dos recursos do frontend.
-- **Composer** — gerenciamento das dependências PHP.
+- **Inventário:** Cadastro, consulta com busca reativa, filtros por categoria/status, edição e desativação lógica de itens.
+- **Controle de Empréstimos:**
+  - Solicitação de empréstimos por monitores ou administradores para alunos cadastrados.
+  - Aprovação, baixa por devolução total/parcial, troca de item avariado por substituto e registro de perdas.
+  - Alertas visuais para empréstimos vencidos ou pendentes de aprovação.
+- **Relatórios em PDF:** Geração de relatórios com paginação, filtros de período, categoria de movimentação e item específico via DomPDF.
+- **Gestão de Monitores:** Módulo exclusivo para administradores criarem e gerenciarem as contas dos monitores do laboratório.
+- **Notas Fiscais:** Cadastro de notas fiscais com anexos digitais, controle de garantia e vínculo N:N com itens do inventário.
+- **Mural & Vitrine do Laboratório (Público):**
+  - Vitrine com especificações técnicas e fotos dos equipamentos.
+  - Catálogo de serviços ofertados (prototipagem 3D, corte a laser, bancadas de eletrônica).
+  - Mural de eventos com calendário, status de inscrições e galeria de conquistas do laboratório.
+- **Auditoria com Soft Deletes:** Exclusão lógica em todas as tabelas operacionais, preservando o histórico e a integridade de dados para fins patrimoniais.
 
-## Requisitos para execução
+---
 
-Antes de iniciar, certifique-se de ter instalado:
+## Perfis e Controle de Acesso
 
-- PHP em versão compatível com o projeto.
-- Composer.
-- Node.js e npm.
-- MySQL.
-- Git.
+O sistema utiliza arquitetura multi-guard para garantir isolamento de permissões:
 
-## Instalação e configuração
+| Perfil | Guard / Acesso | Permissões |
+| :--- | :--- | :--- |
+| **Visitante / Público** | Não autenticado | Acesso à Home, Sobre, Mural de Eventos, Vitrine do Laboratório e Contatos. |
+| **Monitor** | Guard `monitor` | Acesso ao Inventário, solicitação de empréstimos para alunos e consulta aos serviços. Não pode aprovar seus próprios empréstimos nem gerenciar outros monitores. |
+| **Administrador** | Guard `web` | Acesso irrestrito: aprovação de empréstimos, gestão de monitores, relatórios em PDF, notas fiscais, perfil e configurações. |
 
-### 1. Clone o repositório
+> **Nota de Segurança:** O cadastro público de novos usuários (`/register`) foi desativado. A criação e o provisionamento de contas de administradores são realizados exclusivamente via Seeders ou console.
+
+---
+
+## Tecnologias Utilizadas
+
+- **Backend:** [PHP 8.3+](https://www.php.net/) com [Laravel 11](https://laravel.com/)
+- **Frontend Reativo:** [Livewire 4](https://livewire.laravel.com/) e [Blade Templates](https://laravel.com/docs/blade)
+- **Estilização:** [Tailwind CSS 3](https://tailwindcss.com/)
+- **Banco de Dados:** [MySQL 8.0+](https://www.mysql.com/)
+- **Geração de Documentos:** [Barryvdh Laravel DomPDF](https://github.com/barryvdh/laravel-dompdf)
+- **Compilação de Assets:** [Vite](https://vitejs.dev/) e [npm](https://www.npmjs.com/)
+- **Gerenciador de Dependências:** [Composer](https://getcomposer.org/)
+
+---
+
+## Requisitos de Sistema
+
+Certifique-se de ter instalado em seu ambiente:
+
+- **PHP >= 8.3** (com extensões `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `curl`, `gd`)
+- **Composer >= 2.x**
+- **Node.js >= 18.x** e **npm**
+- **MySQL >= 8.0**
+- **Git**
+
+---
+
+## Instalação e Configuração
+
+### 1. Clonar o Repositório
 
 ```bash
 git clone https://github.com/FellipeSMaia/IFMaker.git
-```
-
-Entre na pasta do projeto:
-
-```bash
 cd IFMaker
 ```
 
-### 2. Instale as dependências
+### 2. Instalar Dependências
 
 Instale as dependências do PHP:
-
 ```bash
 composer install
 ```
 
 Instale as dependências do frontend:
-
 ```bash
 npm install
 ```
 
-### 3. Configure as variáveis de ambiente
+### 3. Configurar Variáveis de Ambiente
 
-Crie o arquivo `.env` a partir do arquivo de exemplo:
-
+Copie o arquivo de exemplo para criar seu `.env`:
 ```bash
+# No Windows (PowerShell/CMD):
 copy .env.example .env
+
+# No Linux/macOS:
+cp .env.example .env
 ```
 
-Gere a chave da aplicação:
-
+Gere a chave de criptografia da aplicação:
 ```bash
 php artisan key:generate
 ```
 
-### 4. Configure o banco de dados
+### 4. Configurar o Banco de Dados
 
-Crie um banco de dados MySQL para o projeto e configure as variáveis correspondentes no arquivo `.env`:
+Crie um banco de dados MySQL chamado `inventario` (ou com o nome de sua preferência) e configure as variáveis no arquivo `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -98,68 +120,125 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=inventario
 DB_USERNAME=root
-DB_PASSWORD=
+DB_PASSWORD=sua_senha
 ```
 
-Ajuste o nome do banco, o usuário e a senha conforme seu ambiente.
+### 5. Executar Migrações e Seeders
 
-### 5. Execute as migrações
-
+Execute as migrações para criar as tabelas no banco de dados:
 ```bash
 php artisan migrate
 ```
 
-Esse comando cria as tabelas definidas nas migrações do projeto.
+Crie o link simbólico para acesso público aos arquivos e imagens de upload (`storage`):
+```bash
+php artisan storage:link
+```
 
-Se a aplicação exigir dados iniciais, execute os seeders disponíveis conforme a configuração do projeto.
+Popule o banco com os usuários administradores, monitores e massa de testes:
+```bash
+php artisan db:seed
+```
 
-### 6. Inicie a aplicação
+> Caso queira popular apenas os usuários administradores:
+> ```bash
+> php artisan db:seed --class=UserSeeder
+> ```
 
-Em um terminal, inicie o servidor Laravel:
+---
 
+## Credenciais de Acesso Padrão (Ambiente de Testes / Avaliação)
+
+Após executar as seeders, utilize as credenciais abaixo na tela de login (`/login`):
+
+### Administradores (Guard `web`):
+- **Email:** `admin@ifmaker.com` | **Senha:** `password`
+- **Email:** `professor@ifmaker.com` | **Senha:** `password`
+- **Email:** `test@example.com` | **Senha:** `password`
+
+### Monitores (Guard `monitor`):
+- **Email:** `joao.monitor@example.com` | **Senha:** `password123` *(Matrícula: MON-001)*
+- **Email:** `ana.monitor@example.com` | **Senha:** `password123` *(Matrícula: MON-002)*
+
+---
+
+## Execução da Aplicação
+
+Para iniciar o ambiente local de desenvolvimento, utilize dois terminais:
+
+**Terminal 1 — Servidor Laravel:**
 ```bash
 php artisan serve
 ```
 
-Em outro terminal, inicie o Vite:
-
+**Terminal 2 — Compilação e Hot Reload do Vite:**
 ```bash
 npm run dev
 ```
 
-Acesse o endereço local apresentado pelo Laravel, normalmente:
-
-http://127.0.0.1:8000
-
-## Estrutura geral do projeto
-
-A aplicação segue a estrutura de diretórios do Laravel, com componentes Livewire responsáveis pelas interações da interface.
-
-- `app/` — modelos, componentes, controladores e regras da aplicação.
-- `resources/views/` — páginas Blade e elementos visuais.
-- `resources/js/` — recursos JavaScript.
-- `resources/css/` — estilos da aplicação.
-- `routes/` — definição das rotas.
-- `database/migrations/` — estrutura e evolução do banco de dados.
-- `database/seeders/` — configuração de dados iniciais, quando disponíveis.
-- `tests/` — testes automatizados existentes no projeto.
-
-## Testes
-
-O sistema pode ser avaliado por meio de testes funcionais das principais operações, incluindo cadastro, edição, exclusão e pesquisa de itens, gerenciamento de empréstimos, consulta do histórico, geração de relatórios e controle de acesso.
-
-Os testes devem verificar se as funcionalidades atendem aos comportamentos esperados e se as operações realizadas são refletidas corretamente no sistema.
-
-## Contexto acadêmico
-
-Este projeto está relacionado ao Trabalho de Conclusão de Curso (TCC) em Análise e Desenvolvimento de Sistemas, com foco no desenvolvimento de uma solução web para apoiar a gestão do inventário do laboratório IFMaker do IFG – Câmpus Uruaçu.
-
-A proposta busca substituir controles dispersos por uma aplicação centralizada, contribuindo para a organização das informações, o acompanhamento da utilização dos recursos e a transparência das movimentações do laboratório.
-
-## Repositório
-
-Código-fonte: https://github.com/FellipeSMaia/IFMaker
+Acesse a aplicação no navegador em:
+**http://127.0.0.1:8000**
 
 ---
 
-Desenvolvido como projeto acadêmico para o IFG – Câmpus Uruaçu.
+## Testes Automatizados
+
+O projeto conta com uma suíte de testes de integração e regras de negócio com **100 testes automatizados** (Feature Tests) utilizando SQLite em memória:
+
+```bash
+php artisan test
+```
+
+### Principais Módulos Testados:
+- **Autenticação:** Fluxos de login multi-guard (`web` e `monitor`), bloqueio de auto-registro e logout.
+- **Inventário:** Criação, edição, validação de patrimônio, busca e soft delete de itens.
+- **Empréstimos:** Aprovação, devolução, controle de estoque e integridade com itens substitutos.
+- **Relatórios em PDF:** Validação de filtros, autorização e geração do binário PDF via DomPDF.
+- **Gestão de Monitores:** Restrição exclusiva para administradores e isolamento de rotas.
+- **Segurança & Soft Deletes:** Garantia de persistência lógica em 12 tabelas do sistema.
+
+---
+
+## Estrutura de Diretórios
+
+```text
+ifmaker/
+├── app/
+│   ├── Http/Controllers/     # Controladores HTTP (Auth, Relatórios, Monitores, Usuários)
+│   ├── Http/Middleware/      # Middlewares (EnsureUserIsAdmin, Autenticação)
+│   ├── Livewire/             # Componentes reativos (Inventário, Empréstimos, Laboratório, Mural, etc.)
+│   ├── Models/               # Models Eloquent com SoftDeletes
+│   └── Observers/            # Observers para auditoria e log automático de movimentações
+├── database/
+│   ├── migrations/           # Migrações do banco de dados (29 migrações estruturais)
+│   └── seeders/              # Seeders com restauração e idempotência (UserSeeder, DadosTesteSeeder)
+├── resources/
+│   ├── views/
+│   │   ├── components/       # Componentes Blade reutilizáveis
+│   │   ├── layouts/          # Layouts base (app, guest, navbar pública, topbar)
+│   │   ├── livewire/         # Views associadas aos componentes Livewire
+│   │   ├── pages/            # Wrappers de páginas organizadas por módulo
+│   │   └── pdf/              # Templates de impressão e relatórios em PDF
+├── routes/
+│   ├── modules/              # Rotas modularizadas (mural, inventario, emprestimos, relatorios, etc.)
+│   ├── auth.php              # Rotas de autenticação (Breeze multi-guard)
+│   └── web.php               # Rota raiz e inclusão dos módulos
+└── tests/
+    └── Feature/              # Suíte completa de testes funcionais e de integração
+```
+
+---
+
+## Contexto Acadêmico
+
+Este projeto integra o **Trabalho de Conclusão de Curso (TCC)** no curso de **Tecnologia em Análise e Desenvolvimento de Sistemas** pelo **Instituto Federal de Educação, Ciência e Tecnologia de Goiás (IFG) – Câmpus Uruaçu**.
+
+A proposta substitui formulários e planilhas dispersas por uma solução web centralizada, ágil e auditável, garantindo conformidade patrimonial, suporte às aulas práticas e transparência no uso dos recursos públicos do laboratório.
+
+---
+
+## Licença e Autoria
+
+- **Autor:** Fellipe Souza Maia
+- **Instituição:** Instituto Federal de Goiás — Câmpus Uruaçu
+- **Repositório:** [https://github.com/FellipeSMaia/IFMaker](https://github.com/FellipeSMaia/IFMaker)

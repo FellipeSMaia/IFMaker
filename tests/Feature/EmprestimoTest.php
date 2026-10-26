@@ -117,6 +117,23 @@ class EmprestimoTest extends TestCase
         $this->assertSame(4, $item->fresh()->quantidade);
     }
 
+    public function test_it_loads_emprestimos_wrapper_pages(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin, 'web')
+            ->get('/emprestimos')
+            ->assertOk();
+
+        $this->actingAs($admin, 'web')
+            ->get('/emprestimos/create')
+            ->assertOk();
+
+        $this->actingAs($admin, 'web')
+            ->get('/emprestimos/manage')
+            ->assertOk();
+    }
+
     private function createMonitor(): Monitor
     {
         return Monitor::create([

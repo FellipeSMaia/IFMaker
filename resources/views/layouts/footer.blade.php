@@ -4,7 +4,7 @@
         <div class="flex flex-wrap gap-5">
             <a href="https://www.ifg.edu.br/" target="_blank" rel="noreferrer" class="hover:text-ifg-700">Portal IFG</a>
             <a href="{{ url('/laboratorio') }}" class="hover:text-ifg-700">Laboratório</a>
-            <a href="{{ route('eventos.index') }}" class="hover:text-ifg-700">Eventos</a>
+            <a href="{{ url ('/mural') }}" class="hover:text-ifg-700">Mural</a>
             <a href="{{ url('/contatos') }}" class="hover:text-ifg-700">Contatos</a>
         </div>
     </div>

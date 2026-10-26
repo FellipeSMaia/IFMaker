@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Livewire\Emprestimos;
+
+use App\Models\Emprestimo;
+use App\Models\Item;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+
+class Create extends Component
+{
+    public string $aluno_nome = '';
+    public string $aluno_matricula = '';
+    public ?int $item_id = null;
+    public int $quantidade = 1;
+    public string $data_emissao = '';
+    public string $data_devolucao = '';
+    public string $motivo = '';
+    public string $itemSearch = '';
+    public string $itemNome = '';
+    public string $itemPatrimonio = '';
+
+    public function mount(): void
+    {
+        $this->data_emissao = now()->format('Y-m-d\\TH:i');
+        $this->data_devolucao = now()->addDay()->format('Y-m-d\\TH:i');
+    }
+
+    public function updatedItemId(?int $itemId, ?string $key = null): void
+    {
+        $item = $itemId ? Item::query()->whereKey($itemId)->first() : null;
+
+        $this->itemNome = $item?->nome ?? '';
+        $this->itemPatrimonio = $item?->patrimonio ?? 'Sem patrimônio';
+        $this->resetValidation('quantidade');
+    }
+
+    #[Computed]
+    public function itens(): Collection
+    {
+        $search = trim($this->itemSearch);
+
+        return Item::query()
+            ->where('ativo', 'ativo')
+            ->where('disponibilidade', 'disponivel')
+            ->where('quantidade', '>', 0)
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query
+                        ->where('nome', 'like', "%{$search}%")
+                        ->orWhere('patrimonio', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('nome')
+            ->get();
+    }
+
+    public function rules(): array
+    {
+        return [
+            'aluno_nome' => ['required', 'string', 'max:255'],
+            'aluno_matricula' => ['required', 'string', 'max:255'],
+            'item_id' => ['required', 'integer', 'exists:itens,id'],
+            'quantidade' => ['required', 'integer', 'min:1'],
+            'data_emissao' => ['required', 'date'],
+            'data_devolucao' => ['required', 'date', 'after:data_emissao'],
+            'motivo' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    public function save(): void
+    {
+        $this->validate();
+
+        $emprestimo = DB::transaction(function (): Emprestimo {
+            $item = Item::query()->lockForUpdate()->findOrFail($this->item_id);
+
+            if ($item->ativo !== 'ativo' || $item->disponibilidade !== 'disponivel') {
+                throw ValidationException::withMessages([
+                    'item_id' => 'O item selecionado não está disponível para empréstimo.',
+                ]);
+            }
+
+            if ($this->quantidade >= $item->quantidade) {
+                throw ValidationException::withMessages([
+                    'quantidade' => "A quantidade solicitada deve ser menor que o estoque disponível ({$item->quantidade}).",
+                ]);
+            }
+
+            $usuario = Auth::guard('web')->user() ?? Auth::guard('monitor')->user();
+            $isAdmin = $usuario instanceof \App\Models\User && Gate::forUser($usuario)->allows('manage-monitors');
+
+            if (! $usuario) {
+                abort(401);
+            }
+
+            if ($isAdmin) {
+                $item->decrement('quantidade', $this->quantidade);
+            }
+
+            return Emprestimo::create([
+                'aluno_nome' => $this->aluno_nome,
+                'aluno_matricula' => $this->aluno_matricula,
+                'item_id' => $item->id,
+                'quantidade' => $this->quantidade,
+                'data_emissao' => $this->data_emissao,
+                'data_devolucao' => $this->data_devolucao,
+                'motivo' => $this->motivo,
+                'status' => $isAdmin ? 'aprovado' : 'pendente',
+                'solicitante_id' => $usuario->getKey(),
+                'solicitante_type' => $usuario::class,
+            ]);
+        });
+
+        session()->flash('success', 'Empréstimo cadastrado com sucesso.');
+
+        $this->redirectRoute('emprestimos.create');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.emprestimos.create');
+    }
+}
