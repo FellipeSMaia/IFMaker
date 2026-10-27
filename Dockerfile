@@ -1,3 +1,4 @@
+
 # Etapa 1: Compilar o frontend
 FROM node:24-alpine AS frontend
 
@@ -26,7 +27,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql \
+        pdo_sqlite \
+        sqlite3 \
         mbstring \
         bcmath \
         exif \
@@ -56,49 +58,32 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader
 
-# Instalar Tailscale no Debian 13 (Trixie)
-RUN curl -fsSL \
-    https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg \
-    -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
-    && curl -fsSL \
-    https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list \
-    -o /etc/apt/sources.list.d/tailscale.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends tailscale \
-    && rm -rf /var/lib/apt/lists/*
-
-# Instalar GOST 3.3.1 (Linux amd64)
-RUN curl -fsSL \
-    https://github.com/go-gost/gost/releases/download/v3.3.1/gost_3.3.1_linux_amd64.tar.gz \
-    -o /tmp/gost.tar.gz \
-    && tar -xzf /tmp/gost.tar.gz -C /tmp \
-    && install -m 0755 /tmp/gost /usr/local/bin/gost \
-    && rm -f /tmp/gost.tar.gz
-
-
 # Copiar arquivos compilados pelo Vite
 COPY --from=frontend /app/public/build ./public/build
 
-# Configurar Apache e permissões do Laravel
-RUN sed -ri \
-    's!/var/www/html!/var/www/html/public!g' \
-    /etc/apache2/sites-available/000-default.conf \
+# Criar o arquivo SQLite e configurar o Apache
+RUN touch database/database.sqlite \
+    && sed -ri \
+        's!/var/www/html!/var/www/html/public!g' \
+        /etc/apache2/sites-available/000-default.conf \
     && sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:10000>/' \
         /etc/apache2/sites-available/000-default.conf \
     && printf '\n<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' \
         >> /etc/apache2/apache2.conf \
     && chown -R www-data:www-data storage bootstrap/cache database \
-        && chmod -R ug+rwX storage bootstrap/cache database
+    && chmod -R ug+rwX storage bootstrap/cache database
+
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV LOG_CHANNEL=stderr
+ENV DB_CONNECTION=sqlite
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
 
 EXPOSE 10000
 
-# Copiar e habilitar o script de inicialização
+# Script de inicialização
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Inicializar rede privada, encaminhador e aplicação
 CMD ["/usr/local/bin/docker-entrypoint.sh"]
