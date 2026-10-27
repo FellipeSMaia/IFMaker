@@ -25,6 +25,7 @@ tailscaled \
 
 TAILSCALED_PID=$!
 
+echo "DIAGNOSTICO: iniciando espera pelo socket."
 # Aguarda o socket de controle.
 i=0
 until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
@@ -40,7 +41,7 @@ until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
 
     sleep 1
 done
-
+echo "DIAGNOSTICO: socket de controle acessivel."
 
 # Autentica o dispositivo.
 echo "DIAGNOSTICO: iniciando autenticacao Tailscale."
