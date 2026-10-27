@@ -30,7 +30,7 @@ TAILSCALED_PID=$!
 echo "DIAGNOSTICO: aguardando socket do Tailscale."
 
 i=0
-until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
+until [ -S "$SOCKET" ]; do
     i=$((i + 1))
 
     if ! kill -0 "$TAILSCALED_PID" 2>/dev/null; then
@@ -39,13 +39,14 @@ until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
     fi
 
     if [ "$i" -ge 30 ]; then
-        echo "ERRO: socket do Tailscale nao respondeu."
-        cat /tmp/tailscale-status.log || true
+        echo "ERRO: socket do Tailscale nao foi criado."
         exit 1
     fi
 
     sleep 1
 done
+
+echo "DIAGNOSTICO: socket criado."
 
 echo "DIAGNOSTICO: comando status respondeu."
 cat /tmp/tailscale-status.log || true
@@ -59,10 +60,9 @@ if tailscale --socket="$SOCKET" up \
     --auth-key="$TS_AUTHKEY" \
     --hostname=render-ifmaker \
     --accept-dns=false; then
-    echo "DIAGNOSTICO: comando tailscale up concluido."
+    echo "DIAGNOSTICO: autenticacao concluida."
 else
-    echo "ERRO_DIAGNOSTICO: comando tailscale up falhou."
-    tailscale --socket="$SOCKET" status 2>&1 || true
+    echo "ERRO: autenticacao Tailscale falhou."
     exit 1
 fi
 
