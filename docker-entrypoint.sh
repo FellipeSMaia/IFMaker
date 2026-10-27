@@ -40,16 +40,22 @@ until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
 done
 
 # Autentica o dispositivo.
-if ! tailscale --socket="$SOCKET" up \
+echo "DIAGNOSTICO: iniciando autenticacao Tailscale."
+
+if tailscale --socket="$SOCKET" up \
     --auth-key="$TS_AUTHKEY" \
     --hostname=render-ifmaker \
     --accept-dns=false; then
-    echo "ERRO_DIAGNOSTICO: falha ao autenticar no Tailscale."
+    echo "DIAGNOSTICO: comando tailscale up concluido."
+else
+    echo "ERRO_DIAGNOSTICO: comando tailscale up falhou."
+    tailscale --socket="$SOCKET" status 2>&1 || true
     exit 1
 fi
 
-echo "DIAGNOSTICO: Tailscale autenticado."
+echo "DIAGNOSTICO: verificando estado do Tailscale."
 tailscale --socket="$SOCKET" status || true
+
 
 # Inicia o encaminhador TCP pelo proxy SOCKS5.
 gost \
