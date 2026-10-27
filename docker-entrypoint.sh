@@ -145,5 +145,7 @@ try {
     sleep 2
 done
 
+echo "DIAGNOSTICO: iniciando cache do Laravel."
 php artisan config:cache
+echo "DIAGNOSTICO: cache concluido; iniciando Apache."
 exec apache2-foreground
