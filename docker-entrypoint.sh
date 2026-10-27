@@ -26,22 +26,35 @@ tailscaled \
 TAILSCALED_PID=$!
 
 echo "DIAGNOSTICO: iniciando espera pelo socket."
-# Aguarda o socket de controle.
-i=0
-until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
-    i=$((i + 1))
 
-    if [ "$i" -ge 30 ]; then
-        echo "ERRO: Tailscale não iniciou. Última saída:"
-        cat /tmp/tailscale-status.log
-        echo "Últimas mensagens do daemon:"
-        tailscale --socket="$SOCKET" debug daemon-logs 2>&1 | tail -n 40 || true
-        exit 1
+# Aguarda o socket de controle.
+echo "DIAGNOSTICO: aguardando socket do Tailscale."
+
+i=0
+while [ "$i" -lt 15 ]; do
+    if [ -S "$SOCKET" ]; then
+        echo "DIAGNOSTICO: arquivo de socket encontrado."
+    else
+        echo "DIAGNOSTICO: socket ainda nao existe."
     fi
 
+    if ! kill -0 "$TAILSCALED_PID" 2>/dev/null; then
+        echo "ERRO_DIAGNOSTICO: processo tailscaled encerrou."
+        break
+    fi
+
+    if tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; then
+        echo "DIAGNOSTICO: comando status respondeu."
+        break
+    fi
+
+    i=$((i + 1))
     sleep 1
 done
-echo "DIAGNOSTICO: socket de controle acessivel."
+
+echo "DIAGNOSTICO: estado final da verificacao."
+cat /tmp/tailscale-status.log 2>/dev/null || true
+
 
 # Autentica o dispositivo.
 echo "DIAGNOSTICO: iniciando autenticacao Tailscale."
