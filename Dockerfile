@@ -22,6 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6-dev \
     libxml2-dev \
     unzip \
+    curl \
+    ca-certificates \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
@@ -54,6 +56,26 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader
 
+# Instalar Tailscale no Debian 13 (Trixie)
+RUN curl -fsSL \
+    https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg \
+    -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
+    && curl -fsSL \
+    https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list \
+    -o /etc/apt/sources.list.d/tailscale.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends tailscale \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar GOST 3.3.1 (Linux amd64)
+RUN curl -fsSL \
+    https://github.com/go-gost/gost/releases/download/v3.3.1/gost_3.3.1_linux_amd64.tar.gz \
+    -o /tmp/gost.tar.gz \
+    && tar -xzf /tmp/gost.tar.gz -C /tmp \
+    && install -m 0755 /tmp/gost /usr/local/bin/gost \
+    && rm -f /tmp/gost.tar.gz
+
+
 # Copiar arquivos compilados pelo Vite
 COPY --from=frontend /app/public/build ./public/build
 
@@ -74,4 +96,9 @@ ENV LOG_CHANNEL=stderr
 
 EXPOSE 10000
 
-CMD ["apache2-foreground"]
+# Copiar e habilitar o script de inicialização
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Inicializar rede privada, encaminhador e aplicação
+CMD ["/usr/local/bin/docker-entrypoint.sh"]
