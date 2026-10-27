@@ -2,6 +2,8 @@
 #!/bin/sh
 set -eu
 
+echo "DIAGNOSTICO: docker-entrypoint.sh foi iniciado."
+
 : "${TS_AUTHKEY:?Configure TS_AUTHKEY nas variáveis do Render}"
 DB_TAILSCALE_HOST="${DB_TAILSCALE_HOST:-100.97.106.114}"
 
