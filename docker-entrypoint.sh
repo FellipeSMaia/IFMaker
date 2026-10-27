@@ -67,7 +67,14 @@ else
 fi
 
 echo "DIAGNOSTICO: verificando estado do Tailscale."
-tailscale --socket="$SOCKET" status || true
+
+if tailscale --socket="$SOCKET" status >/tmp/tailscale-final-status.log 2>&1; then
+    echo "DIAGNOSTICO: comando status terminou."
+else
+    echo "ERRO_DIAGNOSTICO: comando status retornou erro."
+fi
+
+cat /tmp/tailscale-final-status.log || true
 
 
 # Inicia o encaminhador TCP pelo proxy SOCKS5.
