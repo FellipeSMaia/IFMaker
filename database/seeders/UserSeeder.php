@@ -8,40 +8,49 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $users = [
             [
                 'email' => 'admin@ifmaker.com',
                 'name' => 'Administrador IFMaker',
-                'password' => Hash::make('password'),
             ],
             [
                 'email' => 'professor@ifmaker.com',
                 'name' => 'Prof. Carlos Eduardo',
-                'password' => Hash::make('password'),
             ],
             [
                 'email' => 'test@example.com',
                 'name' => 'Usuário Teste',
-                'password' => Hash::make('password'),
             ],
         ];
 
         foreach ($users as $data) {
-            $user = User::withTrashed()->firstOrNew(['email' => $data['email']]);
-            if ($user->trashed()) {
-                $user->restore();
+            $user = User::withTrashed()
+                ->firstOrNew(['email' => $data['email']]);
+
+            if ($user->exists) {
+                if ($user->trashed()) {
+                    $user->restore();
+                }
+
+                continue;
             }
+
             $user->name = $data['name'];
-            $user->password = $data['password'];
+
+            // Senha inicial apenas para contas novas.
+            // Configure uma senha segura antes de criar contas em produção.
+            $user->password = Hash::make(
+                bin2hex(random_bytes(32))
+            );
+
             $user->email_verified_at = now();
             $user->save();
         }
 
-        $this->command?->info('Usuários administradores sincronizados com sucesso.');
+        $this->command?->info(
+            'Usuários iniciais verificados sem redefinir senhas existentes.'
+        );
     }
 }
