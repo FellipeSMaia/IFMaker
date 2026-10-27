@@ -25,12 +25,17 @@ TAILSCALED_PID=$!
 
 # Aguarda o socket de controle.
 i=0
-until tailscale --socket="$SOCKET" status >/dev/null 2>&1; do
+until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
     i=$((i + 1))
+
     if [ "$i" -ge 30 ]; then
-        echo "Erro: Tailscale não iniciou."
+        echo "ERRO: Tailscale não iniciou. Última saída:"
+        cat /tmp/tailscale-status.log
+        echo "Últimas mensagens do daemon:"
+        tailscale --socket="$SOCKET" debug daemon-logs 2>&1 | tail -n 40 || true
         exit 1
     fi
+
     sleep 1
 done
 
