@@ -113,9 +113,10 @@ fclose($s);
     sleep 1
 done
 
-# Verifica a conexão real com o MySQL antes de iniciar o Laravel.
-i=0
 
+echo "DIAGNOSTICO: testando conexao com MySQL."
+
+i=0
 until php -r '
 try {
     $dsn = sprintf(
@@ -132,20 +133,26 @@ try {
 
     exit(0);
 } catch (Throwable $e) {
+    fwrite(STDERR, "ERRO PDO: " . $e->getMessage() . PHP_EOL);
     exit(1);
 }
 '; do
     i=$((i + 1))
 
-    if [ "$i" -ge 30 ]; then
-        echo "Erro: não foi possível conectar ao MySQL pelo Tailscale."
+    if [ "$i" -ge 10 ]; then
+        echo "ERRO: teste de conexao com MySQL excedeu as tentativas."
         exit 1
     fi
 
     sleep 2
 done
 
-echo "DIAGNOSTICO: iniciando cache do Laravel."
+echo "DIAGNOSTICO: conexao MySQL confirmada."
+echo "DIAGNOSTICO: executando config:cache."
+
 php artisan config:cache
-echo "DIAGNOSTICO: cache concluido; iniciando Apache."
+
+echo "DIAGNOSTICO: config:cache concluido."
+echo "DIAGNOSTICO: iniciando Apache."
+
 exec apache2-foreground
