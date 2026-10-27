@@ -36,9 +36,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gd \
         intl \
         zip \
-        dom \
-        xml \
-        xmlwriter \
         opcache \
     && a2enmod rewrite \
     && apt-get clean \
