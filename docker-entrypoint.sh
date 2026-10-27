@@ -41,6 +41,7 @@ until tailscale --socket="$SOCKET" status >/tmp/tailscale-status.log 2>&1; do
     sleep 1
 done
 
+
 # Autentica o dispositivo.
 echo "DIAGNOSTICO: iniciando autenticacao Tailscale."
 
