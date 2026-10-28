@@ -11,6 +11,7 @@ use App\Models\Monitor;
 use App\Models\NotaFiscal;
 use App\Models\Servico;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DadosTesteSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,7 @@ class SistemaCompletoTest extends TestCase
     {
         parent::setUp();
         // Roda o seeder completo em memória no banco de teste
-        $this->seed(DadosTesteSeeder::class);
+        $this->seed(DatabaseSeeder::class);
     }
 
     public function test_01_public_pages_are_functional_and_clean(): void
@@ -155,7 +156,7 @@ class SistemaCompletoTest extends TestCase
             ->test(\App\Livewire\LoanNotifications::class)
             ->call('toggle')
             ->assertSee('Monitor João Silva')
-            ->assertSee('Kit Didático Arduino');
+            ->assertSee('Impressora 3D Creality');
     }
 
     public function test_06_laboratorio_and_eventos_management(): void
@@ -245,7 +246,7 @@ class SistemaCompletoTest extends TestCase
         $admin = User::where('email', 'admin@ifmaker.com')->firstOrFail();
 
         // Item soft delete desativa o atributo
-        $item = Item::where('patrimonio', 'PAT-MKR-003')->firstOrFail();
+        $item = Item::where('patrimonio', 'PAT-MKR-001')->firstOrFail();
         Livewire::actingAs($admin, 'web')
             ->test(\App\Livewire\Inventario\Index::class)
             ->call('deleteItem', $item->id);

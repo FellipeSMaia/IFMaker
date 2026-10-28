@@ -29,6 +29,8 @@ php artisan db:seed --class=UserSeeder --force
 
 php artisan db:seed --class=MonitorSeeder --force
 
+php artisan db:seed --class=DadosTesteSeeder --force
+
 echo "Preparando cache..."
 php artisan config:cache
 

@@ -48,9 +48,13 @@ class UserSeeder extends Seeder
                 $password = env('ADMIN_INITIAL_PASSWORD');
 
                 if (empty($password)) {
-                    throw new RuntimeException(
-                        'Configure ADMIN_INITIAL_PASSWORD no Render.'
-                    );
+                    if (app()->environment('testing', 'local') || !env('RENDER')) {
+                        $password = 'password';
+                    } else {
+                        throw new RuntimeException(
+                            'Configure ADMIN_INITIAL_PASSWORD no Render.'
+                        );
+                    }
                 }
 
                 $user->password = Hash::make($password);

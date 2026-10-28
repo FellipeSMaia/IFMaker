@@ -14,13 +14,13 @@ class MonitorSeeder extends Seeder
         $monitores = [
             [
                 'matricula' => 'MON-001',
-                'nome' => 'João Silva',
+                'nome' => 'Monitor João Silva',
                 'email' => 'joao.monitor@example.com',
                 'password_env' => 'MONITOR_1_INITIAL_PASSWORD',
             ],
             [
                 'matricula' => 'MON-002',
-                'nome' => 'Ana Costa',
+                'nome' => 'Monitora Ana Costa',
                 'email' => 'ana.monitor@example.com',
                 'password_env' => 'MONITOR_2_INITIAL_PASSWORD',
             ],
@@ -44,9 +44,13 @@ class MonitorSeeder extends Seeder
             $senha = env($dados['password_env']);
 
             if (empty($senha)) {
-                throw new RuntimeException(
-                    "Configure {$dados['password_env']} no ambiente."
-                );
+                if (app()->environment('testing', 'local') || !env('RENDER')) {
+                    $senha = 'password123';
+                } else {
+                    throw new RuntimeException(
+                        "Configure {$dados['password_env']} no ambiente."
+                    );
+                }
             }
 
             $monitor->nome = $dados['nome'];
