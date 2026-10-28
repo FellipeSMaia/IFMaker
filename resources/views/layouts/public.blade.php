@@ -6,6 +6,7 @@
     <meta name="description" content="Agenda, laboratório e mural público do IFMaker Uruaçu.">
     <title>IFMaker Uruaçu</title>
     <x-theme-init />
+    @livewireStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#f7f9f7] font-sans text-gray-900 antialiased">
@@ -16,5 +17,9 @@
     </main>
 
     @include('layouts.footer')
+
+    {{-- Modal global para confirmações e alertas interativos --}}
+    <x-confirm-modal />
+    @livewireScripts
 </body>
 </html>

@@ -8,6 +8,7 @@
         <title>{{ config('app.name', 'Laravel') }}</title>
 
         <x-theme-init />
+        @livewireStyles
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
@@ -74,5 +75,6 @@
                 @endif
             </main>
         </div>
+        @livewireScripts
     </body>
 </html>
