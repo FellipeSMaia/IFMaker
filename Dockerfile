@@ -1,4 +1,3 @@
-
 # Etapa 1: Compilar o frontend
 FROM node:24-alpine AS frontend
 
@@ -16,27 +15,22 @@ FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libicu-dev \
-    libonig-dev \
     libzip-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
     libxml2-dev \
-    libsqlite3-dev \
     unzip \
     curl \
     ca-certificates \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_sqlite \
-        sqlite3 \
-        mbstring \
         bcmath \
         exif \
         gd \
         intl \
         zip \
-        opcache \
+        pdo_mysql \
     && a2enmod rewrite \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
