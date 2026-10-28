@@ -41,20 +41,43 @@ class Create extends Component
         $this->resetValidation('quantidade');
     }
 
+    public function selectItem(int $itemId): void
+    {
+        $this->item_id = $itemId;
+        $this->updatedItemId($itemId);
+    }
+
+    public function clearItem(): void
+    {
+        $this->item_id = null;
+        $this->itemNome = '';
+        $this->itemPatrimonio = '';
+        $this->itemSearch = '';
+    }
+
     #[Computed]
     public function itens(): Collection
     {
         $search = trim($this->itemSearch);
 
         return Item::query()
-            ->where('ativo', 'ativo')
-            ->where('disponibilidade', 'disponivel')
+            ->where(function ($q) {
+                $q->where('ativo', 'ativo')
+                  ->orWhere('ativo', 'Ativo');
+            })
+            ->where(function ($q) {
+                $q->where('disponibilidade', 'disponivel')
+                  ->orWhere('disponibilidade', 'disponível');
+            })
             ->where('quantidade', '>', 0)
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
+                    $lower = mb_strtolower($search);
                     $query
                         ->where('nome', 'like', "%{$search}%")
-                        ->orWhere('patrimonio', 'like', "%{$search}%");
+                        ->orWhere('patrimonio', 'like', "%{$search}%")
+                        ->orWhereRaw('LOWER(nome) LIKE ?', ["%{$lower}%"])
+                        ->orWhereRaw('LOWER(patrimonio) LIKE ?', ["%{$lower}%"]);
                 });
             })
             ->orderBy('nome')

@@ -7,8 +7,15 @@
         @can('manage-monitors')
             <button
                 type="button"
-                wire:click="limparHistorico"
-                wire:confirm="Deseja realmente limpar todo o histórico de empréstimos? Esta ação não pode ser desfeita."
+                x-data
+                @click="$dispatch('open-modal', {
+                    title: 'Limpar Histórico',
+                    message: 'Deseja realmente limpar todo o histórico de empréstimos? Esta ação não pode ser desfeita.',
+                    type: 'danger',
+                    confirmText: 'Limpar histórico',
+                    cancelText: 'Cancelar',
+                    onConfirm: () => $wire.limparHistorico()
+                })"
                 class="inline-flex shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-100"
             >Limpar histórico</button>
         @endcan

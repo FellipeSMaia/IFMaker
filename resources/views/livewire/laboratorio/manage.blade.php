@@ -85,7 +85,19 @@
                             <td>
                                 <div class="flex justify-end gap-3 text-xs font-semibold">
                                     <button type="button" wire:click="edit({{ $vitrine->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
-                                    <button type="button" wire:click="delete({{ $vitrine->id }})" wire:confirm="Remover este item da vitrine?" class="text-red-600 transition-colors hover:text-red-700">Excluir</button>
+                                    <button
+                                        type="button"
+                                        x-data
+                                        @click="$dispatch('open-modal', {
+                                            title: 'Remover da Vitrine',
+                                            message: 'Tem certeza que deseja remover este item da vitrine?',
+                                            type: 'danger',
+                                            confirmText: 'Remover',
+                                            cancelText: 'Cancelar',
+                                            onConfirm: () => $wire.delete({{ $vitrine->id }})
+                                        })"
+                                        class="text-red-600 transition-colors hover:text-red-700"
+                                    >Excluir</button>
                                 </div>
                             </td>
                         </tr>
@@ -186,7 +198,19 @@
                             <td>
                                 <div class="flex justify-end gap-3 text-xs font-semibold">
                                     <button type="button" wire:click="editServico({{ $servico->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
-                                    <button type="button" wire:click="deleteServico({{ $servico->id }})" wire:confirm="Remover este serviço?" class="text-red-600 transition-colors hover:text-red-700">Excluir</button>
+                                    <button
+                                        type="button"
+                                        x-data
+                                        @click="$dispatch('open-modal', {
+                                            title: 'Remover Serviço',
+                                            message: 'Tem certeza que deseja remover este serviço?',
+                                            type: 'danger',
+                                            confirmText: 'Remover',
+                                            cancelText: 'Cancelar',
+                                            onConfirm: () => $wire.deleteServico({{ $servico->id }})
+                                        })"
+                                        class="text-red-600 transition-colors hover:text-red-700"
+                                    >Excluir</button>
                                 </div>
                             </td>
                         </tr>

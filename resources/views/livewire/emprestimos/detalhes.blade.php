@@ -46,7 +46,21 @@
                         @can('manage-monitors')
                             <div class="form-actions">
                                 <button type="button" wire:click="ativarEdicao" class="secondary-button">Editar</button>
-                                <button type="button" wire:click="cancelarEmprestimo" wire:confirm="Deseja cancelar este empréstimo?" class="danger-button">Cancelar empréstimo</button>
+                                <button
+                                    type="button"
+                                    x-data
+                                    @click="$dispatch('open-modal', {
+                                        title: 'Cancelar Empréstimo',
+                                        message: 'Deseja realmente cancelar este empréstimo? Esta ação é irreversível.',
+                                        type: 'danger',
+                                        confirmText: 'Sim, cancelar',
+                                        cancelText: 'Voltar',
+                                        onConfirm: () => $wire.cancelarEmprestimo()
+                                    })"
+                                    class="danger-button"
+                                >
+                                    Cancelar empréstimo
+                                </button>
                                 <button type="button" wire:click="abrirFinalizacao" class="primary-button">Finalizar empréstimo</button>
                             </div>
                         @endcan

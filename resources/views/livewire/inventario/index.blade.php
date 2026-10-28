@@ -98,7 +98,15 @@
                                 </a>
                                 <button
                                     type="button"
-                                    wire:click="confirmDelete({{ $item->id }})"
+                                    x-data
+                                    @click="$dispatch('open-modal', {
+                                        title: 'Confirmar exclusão',
+                                        message: 'Tem certeza que deseja excluir o item \'{{ addslashes($item->nome) }}\'? Esta ação removerá o item do inventário.',
+                                        type: 'danger',
+                                        confirmText: 'Excluir',
+                                        cancelText: 'Cancelar',
+                                        onConfirm: () => $wire.deleteItem({{ $item->id }})
+                                    })"
                                     class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
                                 >
                                     Excluir
@@ -118,14 +126,4 @@
             {{ $this->itens->links() }}
         </div>
     </div>
-
-    <x-confirm-modal
-        :show="$showDeleteModal"
-        title="Confirmar exclusão"
-        :message="'Tem certeza que deseja excluir o item ' . $itemNameToDelete . '?'"
-        confirmText="Excluir"
-        cancelText="Cancelar"
-        confirmAction="deleteItem"
-        cancelAction="cancelDelete"
-    />
 </div>

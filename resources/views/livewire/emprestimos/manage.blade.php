@@ -49,7 +49,21 @@
                         <td>
                             <div class="flex flex-wrap justify-end gap-2">
                                 <button type="button" wire:click="approve({{ $emprestimo->id }})" class="primary-button px-3 py-1 text-xs">Aprovar</button>
-                                <button type="button" wire:click="deny({{ $emprestimo->id }})" wire:confirm="Deseja negar este empréstimo?" class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100">Negar</button>
+                                <button
+                                    type="button"
+                                    x-data
+                                    @click="$dispatch('open-modal', {
+                                        title: 'Negar Empréstimo',
+                                        message: 'Deseja realmente negar esta solicitação de empréstimo?',
+                                        type: 'warning',
+                                        confirmText: 'Sim, negar',
+                                        cancelText: 'Cancelar',
+                                        onConfirm: () => $wire.deny({{ $emprestimo->id }})
+                                    })"
+                                    class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+                                >
+                                    Negar
+                                </button>
                             </div>
                         </td>
                     </tr>

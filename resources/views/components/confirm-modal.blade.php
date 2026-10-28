@@ -1,17 +1,40 @@
+@props([
+    'show' => false,
+    'title' => 'Confirmar ação',
+    'message' => 'Tem certeza que deseja continuar?',
+    'confirmText' => 'Confirmar',
+    'cancelText' => 'Cancelar',
+    'confirmAction' => null,
+    'cancelAction' => null,
+    'type' => 'danger', // 'danger' | 'warning' | 'success' | 'info'
+    'confirmButtonClass' => '',
+    'isAlert' => false,
+])
 
+{{--
+    Componente Global e Local de Confirmação e Alertas (Substitui confirm() e alert() nativos).
+    Suporta:
+    1. Acionamento global via Alpine: $dispatch('open-modal', { ... })
+    2. Acionamento assíncrono via JS: await window.$confirm({ ... })
+    3. Uso tradicional em Livewire com props: :show="$show" confirmAction="delete" cancelAction="cancel"
+--}}
 <div
     x-data="{
-        show: false,
+        show: @js($show),
         loading: false,
-        title: 'Confirmar ação',
-        message: 'Tem certeza que deseja continuar?',
-        type: 'danger', // 'danger' | 'warning' | 'success' | 'info'
-        confirmText: 'Confirmar',
-        cancelText: 'Cancelar',
-        confirmButtonClass: '',
-        isAlert: false,
+        title: @js($title),
+        message: @js($message),
+        type: @js($type),
+        confirmText: @js($confirmText),
+        cancelText: @js($cancelText),
+        confirmButtonClass: @js($confirmButtonClass),
+        isAlert: @js($isAlert),
 
-        // Callbacks internos e alvos
+        // Ações diretas via Blade/Livewire props
+        confirmAction: @js($confirmAction),
+        cancelAction: @js($cancelAction),
+
+        // Callbacks internos e alvos dinâmicos
         _resolve: null,
         _onConfirm: null,
         _onCancel: null,
@@ -24,7 +47,6 @@
             this.$watch('show', value => {
                 if (value) {
                     document.body.classList.add('overflow-hidden');
-                    // Foca o botão de cancelar por segurança em ações de perigo, ou o botão de confirmação
                     this.$nextTick(() => {
                         const targetBtn = this.type === 'danger' && !this.isAlert
                             ? this.$refs.cancelButton
@@ -38,7 +60,6 @@
         },
 
         open(detail = {}) {
-            // Se for string simples, assume como mensagem
             if (typeof detail === 'string') {
                 detail = { message: detail };
             }
@@ -67,6 +88,10 @@
             if (this.loading) return;
             this.show = false;
 
+            if (this.cancelAction && this.$wire) {
+                this.$wire.call(this.cancelAction);
+            }
+
             if (this._resolve) {
                 this._resolve(false);
                 this._resolve = null;
@@ -80,18 +105,29 @@
         async handleConfirm() {
             if (this.loading) return;
 
-            // Se for Promise-based (window.$confirm await)
+            // 1. Se veio via prop confirmAction do Livewire
+            if (this.confirmAction && this.$wire) {
+                this.loading = true;
+                try {
+                    await this.$wire.call(this.confirmAction);
+                } finally {
+                    this.loading = false;
+                    this.show = false;
+                }
+                return;
+            }
+
+            // 2. Se for Promise-based (window.$confirm await)
             if (this._resolve) {
                 this._resolve(true);
                 this._resolve = null;
             }
 
-            // 1. Se foi fornecida uma função de callback
+            // 3. Se foi fornecida uma função de callback
             if (typeof this._onConfirm === 'function') {
                 try {
                     this.loading = true;
                     const result = await this._onConfirm();
-                    // Fecha apenas se a função não retornou false explicitamente
                     if (result !== false) {
                         this.show = false;
                     }
@@ -103,7 +139,7 @@
                 return;
             }
 
-            // 2. Se foi fornecido o ID de um formulário ou selector
+            // 4. Se foi fornecido o ID de um formulário ou seletor
             if (this._targetForm) {
                 const form = typeof this._targetForm === 'string'
                     ? (document.getElementById(this._targetForm) || document.querySelector(this._targetForm))
@@ -121,7 +157,7 @@
                 }
             }
 
-            // 3. Se onConfirm for uma string com o ID de um formulário existente
+            // 5. Se onConfirm for uma string com o ID de um formulário existente
             if (typeof this._onConfirm === 'string') {
                 const element = document.getElementById(this._onConfirm) || document.querySelector(this._onConfirm);
                 if (element && element.tagName === 'FORM') {
@@ -132,7 +168,7 @@
                 }
             }
 
-            // 4. Se for método Livewire
+            // 6. Se for método Livewire disparado via evento
             if (this._livewireMethod) {
                 this.loading = true;
                 try {
@@ -153,13 +189,19 @@
                 return;
             }
 
-            // Fechamento padrão
             this.show = false;
         }
     }"
+    {{-- Sincroniza show caso seja passado dinamicamente via prop Livewire --}}
+    @if ($attributes->has('show') || $show)
+        x-init="
+            $watch('$wire.showDeleteModal', v => { if (v !== undefined) show = v; });
+            $watch('$wire.showModal', v => { if (v !== undefined) show = v; });
+        "
+    @endif
     x-on:open-modal.window="
         const d = Array.isArray($event.detail) ? $event.detail[0] : $event.detail;
-        if (typeof d === 'object' && d !== null && (d.title || d.message || d.onConfirm || d.name === 'global-confirm' || d.targetForm)) {
+        if (typeof d === 'object' && d !== null && (d.title || d.message || d.onConfirm || d.name === 'global-confirm' || d.targetForm || d.livewireMethod)) {
             open(d);
         }
     "
@@ -177,6 +219,7 @@
     aria-describedby="global-confirm-desc"
     style="display: none;"
 >
+    {{-- Backdrop escurecido suave com blur --}}
     <div
         x-show="show"
         x-on:click="close()"
@@ -190,6 +233,7 @@
         aria-hidden="true"
     ></div>
 
+    {{-- Dialog Card --}}
     <div
         x-show="show"
         x-on:click.stop
@@ -204,6 +248,7 @@
         {{-- Cabeçalho com Ícone Dinâmico e Botão Fechar --}}
         <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5 dark:border-gray-800/80">
             <div class="flex items-center gap-3.5">
+                {{-- Ícone Danger / Perigo --}}
                 <div
                     x-show="type === 'danger'"
                     class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-600 dark:border-red-900/40 dark:bg-red-950/60 dark:text-red-400"

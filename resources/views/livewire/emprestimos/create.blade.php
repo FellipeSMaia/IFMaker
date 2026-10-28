@@ -29,26 +29,106 @@
                 @error('aluno_matricula') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 
-            <div class="md:col-span-2">
-                <label for="itemSearch" class="form-label">Buscar item</label>
+            <div class="md:col-span-2" x-data="{ dropdownOpen: false }">
+                <label for="itemSearch" class="form-label">Buscar e selecionar item para empréstimo</label>
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div class="relative">
                         <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                         </svg>
-                        <input id="itemSearch" type="search" wire:model.live.debounce.300ms="itemSearch" placeholder="Nome ou patrimônio" class="form-input pl-9">
+                        <input
+                            id="itemSearch"
+                            type="search"
+                            wire:model.live.debounce.250ms="itemSearch"
+                            @focus="dropdownOpen = true"
+                            @click="dropdownOpen = true"
+                            @keydown.escape="dropdownOpen = false"
+                            placeholder="Buscar por nome ou patrimônio..."
+                            class="form-input pl-9"
+                            autocomplete="off"
+                        >
+
+                        {{-- Dropdown com resultados da busca em tempo real --}}
+                        <div
+                            x-show="dropdownOpen"
+                            @click.outside="dropdownOpen = false"
+                            x-cloak
+                            x-transition
+                            class="absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-gray-200 bg-[var(--surface)] p-1 shadow-xl dark:border-gray-800"
+                            style="display: none;"
+                        >
+                            @forelse ($this->itens as $item)
+                                <button
+                                    type="button"
+                                    wire:click="selectItem({{ $item->id }})"
+                                    @click="dropdownOpen = false"
+                                    wire:key="search-item-{{ $item->id }}"
+                                    class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 {{ $item_id === $item->id ? 'bg-ifg-50/70 text-ifg-900 font-semibold dark:bg-ifg-950/40 dark:text-ifg-200' : '' }}"
+                                >
+                                    <div class="min-w-0">
+                                        <div class="truncate text-gray-900 dark:text-white font-medium">
+                                            {{ $item->nome }}
+                                        </div>
+                                        <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                            <span class="font-mono">{{ $item->patrimonio ? 'Patr: ' . $item->patrimonio : 'Sem patrimônio' }}</span>
+                                            <span>•</span>
+                                            <span>{{ ucfirst($item->categoria) }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="shrink-0 text-right">
+                                        <span class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-400">
+                                            {{ $item->quantidade }} em estoque
+                                        </span>
+                                    </div>
+                                </button>
+                            @empty
+                                <div class="px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
+                                    @if (filled($itemSearch))
+                                        Nenhum item disponível encontrado para "{{ $itemSearch }}".
+                                    @else
+                                        Nenhum item disponível para empréstimo no estoque.
+                                    @endif
+                                </div>
+                            @endforelse
+                        </div>
                     </div>
-                    <select id="item_id" wire:model.live="item_id" class="form-input">
-                        <option value="">Selecione um item</option>
-                        @foreach ($this->itens as $item)
-                            <option value="{{ $item->id }}">{{ $item->nome }} | Patrimônio: {{ $item->patrimonio ?? 'Sem patrimônio' }} | Estoque: {{ $item->quantidade }}</option>
-                        @endforeach
-                    </select>
+
+                    {{-- Select auxiliar sincronizado --}}
+                    <div>
+                        <select id="item_id" wire:model.live="item_id" class="form-input">
+                            <option value="">Selecione na lista suspensa...</option>
+                            @foreach ($this->itens as $item)
+                                <option value="{{ $item->id }}">
+                                    {{ $item->nome }} | Patr: {{ $item->patrimonio ?? 'S/N' }} | Qtd: {{ $item->quantidade }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
+
+                {{-- Exibição do Item Selecionado em Destaque --}}
                 @if ($item_id)
-                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-ifg-100 bg-ifg-50/70 px-3.5 py-2.5 text-xs text-ifg-800">
-                        <span>Item selecionado: <strong class="font-semibold">{{ $itemNome }}</strong></span>
-                        <span>Patrimônio: <strong class="font-mono font-semibold">{{ $itemPatrimonio }}</strong></span>
+                    <div class="mt-3 flex items-center justify-between rounded-xl border border-ifg-200 bg-ifg-50/80 px-4 py-3 text-sm text-ifg-900 dark:border-ifg-900/60 dark:bg-ifg-950/40 dark:text-ifg-200">
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ifg-600 text-white">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="font-semibold">{{ $itemNome }}</div>
+                                <div class="text-xs text-ifg-700 dark:text-ifg-300">
+                                    Patrimônio: <span class="font-mono font-medium">{{ $itemPatrimonio }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            wire:click="clearItem"
+                            class="text-xs font-semibold text-red-600 hover:text-red-700 hover:underline dark:text-red-400"
+                        >
+                            Trocar item
+                        </button>
                     </div>
                 @endif
                 @error('item_id') <p class="form-error">{{ $message }}</p> @enderror

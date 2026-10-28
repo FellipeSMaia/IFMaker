@@ -181,3 +181,31 @@ if (window.Alpine) {
     registrarMagicsAlpine();
 }
 
+// Intercepta automaticamente a diretiva wire:confirm do Livewire para utilizar nosso modal moderno
+const interceptarLivewireConfirm = () => {
+    if (window.Livewire?.hook) {
+        window.Livewire.hook('directive.init', ({ el, directive }) => {
+            if (directive.name === 'confirm') {
+                const message = (directive.expression || 'Tem certeza que deseja continuar?').replaceAll('\\n', '\n');
+                el.__livewire_confirm = (action, instead) => {
+                    window.$confirm({
+                        title: 'Confirmar ação',
+                        message: message,
+                        type: 'danger',
+                        confirmText: 'Confirmar',
+                        cancelText: 'Cancelar',
+                        onConfirm: () => action(),
+                        onCancel: () => instead(),
+                    });
+                };
+            }
+        });
+    }
+};
+
+document.addEventListener('livewire:init', interceptarLivewireConfirm);
+if (window.Livewire) {
+    interceptarLivewireConfirm();
+}
+
+

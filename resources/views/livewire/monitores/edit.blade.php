@@ -95,7 +95,19 @@
             </div>
 
             <div class="form-actions md:col-span-2 sm:justify-between">
-                <button type="button" wire:click="delete" wire:confirm="Tem certeza que deseja apagar este monitor?" class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-100">
+                <button
+                    type="button"
+                    x-data
+                    @click="$dispatch('open-modal', {
+                        title: 'Excluir Monitor',
+                        message: 'Tem certeza que deseja apagar este monitor? Esta ação removerá o acesso do monitor ao sistema.',
+                        type: 'danger',
+                        confirmText: 'Excluir monitor',
+                        cancelText: 'Cancelar',
+                        onConfirm: () => $wire.delete()
+                    })"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-100"
+                >
                     Excluir monitor
                 </button>
 

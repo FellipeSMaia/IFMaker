@@ -61,6 +61,16 @@ class Index extends Component
         $this->itemNameToDelete = $item->nome;
 
         $this->showDeleteModal = true;
+
+        $this->dispatch('open-modal', [
+            'title' => 'Confirmar exclusão',
+            'message' => "Tem certeza que deseja excluir o item '{$item->nome}'? Esta ação removerá o item do inventário.",
+            'type' => 'danger',
+            'confirmText' => 'Excluir',
+            'cancelText' => 'Cancelar',
+            'livewireMethod' => 'deleteItem',
+            'params' => [$item->id],
+        ]);
     }
 
     public function deleteItem(?int $itemId = null): void
