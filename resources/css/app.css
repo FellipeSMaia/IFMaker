@@ -37,6 +37,10 @@ html[data-theme="contrast"] {
     display: none !important;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 @layer base {
     * {
         box-sizing: border-box;

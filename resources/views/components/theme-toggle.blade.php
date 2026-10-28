@@ -17,13 +17,35 @@
     ];
 @endphp
 
-<div class="theme-toggle relative" data-theme-toggle>
+<div
+    class="theme-toggle relative"
+    data-theme-toggle
+    x-data="{
+        open: false,
+        theme: document.documentElement.getAttribute('data-theme') || 'light',
+        init() {
+            window.addEventListener('theme-changed', (e) => {
+                this.theme = e.detail?.theme || 'light';
+            });
+        },
+        selectTheme(val) {
+            if (typeof window.aplicarTema === 'function') {
+                window.aplicarTema(val);
+            }
+            this.theme = val;
+            this.open = false;
+        }
+    }"
+    @keydown.escape.window="open = false"
+    @click.outside="open = false"
+>
     <button
         type="button"
         class="{{ $class }}"
         data-theme-trigger
+        @click="open = !open"
+        :aria-expanded="open.toString()"
         aria-haspopup="menu"
-        aria-expanded="false"
         aria-label="Alterar tema de cores"
         title="Tema"
     >
@@ -33,9 +55,29 @@
         </svg>
     </button>
 
-    <div class="theme-menu" role="menu" aria-label="Tema de cores" hidden>
+    <div
+        class="theme-menu"
+        role="menu"
+        aria-label="Tema de cores"
+        x-show="open"
+        x-cloak
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-100"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        style="display: none;"
+    >
         @foreach ($opcoes as $valor => $opcao)
-            <button type="button" class="theme-option" role="menuitemradio" aria-checked="false" data-theme-option="{{ $valor }}">
+            <button
+                type="button"
+                class="theme-option"
+                role="menuitemradio"
+                :aria-checked="(theme === '{{ $valor }}').toString()"
+                @click="selectTheme('{{ $valor }}')"
+                data-theme-option="{{ $valor }}"
+            >
                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $opcao['icon'] }}" />
                 </svg>

@@ -60,7 +60,11 @@ function aplicarTema(tema, salvar = true) {
     }
 
     marcarTemaNosMenus();
+    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: tema } }));
 }
+
+window.aplicarTema = aplicarTema;
+window.temaAtual = temaAtual;
 
 function fecharMenusDeTema(exceto = null) {
     document.querySelectorAll('[data-theme-toggle]').forEach((seletor) => {
@@ -108,3 +112,72 @@ window.addEventListener('storage', (evento) => {
 });
 
 document.addEventListener('DOMContentLoaded', marcarTemaNosMenus);
+
+/*
+|--------------------------------------------------------------------------
+| Sistema Global de Confirmação e Alertas (Substituto de alert/confirm)
+|--------------------------------------------------------------------------
+| Permite abrir modais modernos via:
+| 1. window.$confirm({ title, message, type, onConfirm, ... })
+| 2. const ok = await window.$confirm({ ... })
+| 3. window.$alert({ title, message, type })
+| 4. $dispatch('open-modal', { ... }) no Alpine
+*/
+
+window.$confirm = function (options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+
+    // Se nenhuma callback onConfirm foi informada, retorna uma Promise para uso com await
+    if (!options.onConfirm && typeof Promise !== 'undefined') {
+        return new Promise((resolve) => {
+            window.dispatchEvent(
+                new CustomEvent('open-modal', {
+                    detail: {
+                        ...options,
+                        _resolve: resolve,
+                    },
+                })
+            );
+        });
+    }
+
+    window.dispatchEvent(
+        new CustomEvent('open-modal', {
+            detail: options,
+        })
+    );
+};
+
+window.$alert = function (options = {}) {
+    if (typeof options === 'string') {
+        options = { message: options };
+    }
+
+    return window.$confirm({
+        title: options.title || 'Aviso',
+        message: options.message,
+        type: options.type || 'info',
+        confirmText: options.confirmText || 'OK',
+        isAlert: true,
+    });
+};
+
+// Registra os mágicos $confirm e $alert no Alpine (carregado via Livewire ou standalone)
+const registrarMagicsAlpine = () => {
+    if (window.Alpine) {
+        if (!window.Alpine.$confirm) {
+            window.Alpine.magic('confirm', () => (options) => window.$confirm(options));
+        }
+        if (!window.Alpine.$alert) {
+            window.Alpine.magic('alert', () => (options) => window.$alert(options));
+        }
+    }
+};
+
+document.addEventListener('alpine:init', registrarMagicsAlpine);
+if (window.Alpine) {
+    registrarMagicsAlpine();
+}
+

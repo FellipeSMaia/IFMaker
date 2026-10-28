@@ -7,7 +7,7 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        @include('layouts.theme-init')
+        <x-theme-init />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
@@ -17,7 +17,6 @@
         </div>
 
         <div class="flex min-h-screen">
-            {{-- Painel da marca, no mesmo tom da sidebar do painel administrativo --}}
             <aside class="relative hidden w-[26rem] shrink-0 flex-col justify-between overflow-hidden bg-sidebar p-10 lg:flex">
                 <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sidebar-active/60"></div>
                 <div class="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-sidebar-hover/50"></div>
