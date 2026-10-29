@@ -56,6 +56,54 @@
             <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
         @endif
 
+        @if (! $alertaDispensado && $this->alertaEmprestimo)
+            <div
+                x-data="{ show: true }"
+                x-show="show"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 transform scale-100"
+                x-transition:leave-end="opacity-0 transform scale-95"
+                class="flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm"
+                role="alert"
+            >
+                <div class="flex items-start gap-3 min-w-0">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 mt-0.5">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-amber-900">{{ $this->alertaEmprestimo['titulo'] }}</p>
+                        <p class="mt-0.5 text-xs text-amber-800 break-words">{{ $this->alertaEmprestimo['mensagem'] }}</p>
+                    </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2">
+                    @can('manage-monitors')
+                        <a
+                            href="{{ route('emprestimos.manage') }}"
+                            class="rounded-lg bg-amber-200/70 px-3 py-1.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-300 whitespace-nowrap"
+                        >
+                            Ver solicitações
+                        </a>
+                    @endcan
+                    <button
+                        type="button"
+                        wire:click="dispensarAlerta"
+                        @click="show = false"
+                        class="rounded-lg p-1.5 text-amber-600 transition hover:bg-amber-200/60 hover:text-amber-900"
+                        title="Fechar alerta da tela principal"
+                        aria-label="Fechar alerta da tela principal"
+                    >
+                        <span class="sr-only">Fechar</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        @endif
+
         <div class="data-table-card">
             <div class="border-b border-gray-100 px-5 py-4">
                 <h2 class="card-title">Empréstimos ativos</h2>

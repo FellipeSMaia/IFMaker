@@ -24,7 +24,31 @@
     @if (session('success')) <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div> @endif
     @if (session('error')) <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session('error') }}</div> @endif
     @if ($this->notificacoes()->isNotEmpty())
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong class="font-semibold">Alertas recentes:</strong> {{ $this->notificacoes()->first()->mensagem }}</div>
+        <div
+            x-data="{ show: true }"
+            x-show="show"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            role="alert"
+        >
+            <div>
+                <strong class="font-semibold">Alertas de notas fiscais:</strong> {{ $this->notificacoes()->first()->mensagem }}
+            </div>
+            <button
+                type="button"
+                @click="show = false"
+                class="rounded-lg p-1 text-amber-600 transition hover:bg-amber-200/60 hover:text-amber-900"
+                title="Fechar alerta"
+                aria-label="Fechar alerta"
+            >
+                <span class="sr-only">Fechar</span>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
     @endif
 
     <div class="data-table-card">

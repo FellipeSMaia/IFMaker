@@ -184,7 +184,16 @@ class Index extends Component
 
     public function notificacoes()
     {
-        return NotificacaoSistema::where('user_id', auth()->id())->latest()->limit(5)->get();
+        return NotificacaoSistema::where('user_id', auth()->id())
+            ->where(function ($q) {
+                $q->where('titulo', 'like', '%Nota fiscal%')
+                    ->orWhere('titulo', 'like', '%nota fiscal%')
+                    ->orWhere('mensagem', 'like', '%Nota Fiscal%')
+                    ->orWhere('mensagem', 'like', '%nota fiscal%');
+            })
+            ->latest()
+            ->limit(5)
+            ->get();
     }
 
     protected function registrarHistorico(NotaFiscal $nota, string $acao): void

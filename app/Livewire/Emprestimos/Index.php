@@ -3,6 +3,7 @@
 namespace App\Livewire\Emprestimos;
 
 use App\Models\Emprestimo;
+use App\Models\NotificacaoSistema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
@@ -14,6 +15,54 @@ class Index extends Component
     public string $search = '';
 
     public string $statusFiltro = 'todos';
+
+    public bool $alertaDispensado = false;
+
+    #[Computed]
+    public function alertaEmprestimo(): ?array
+    {
+        $notificacao = NotificacaoSistema::query()
+            ->where(function ($q) {
+                if (auth()->check()) {
+                    $q->where('user_id', auth()->id())->orWhereNull('user_id');
+                }
+            })
+            ->where(function ($q) {
+                $q->where('titulo', 'like', '%empréstimo%')
+                    ->orWhere('titulo', 'like', '%Empréstimo%')
+                    ->orWhere('mensagem', 'like', '%empréstimo%')
+                    ->orWhere('mensagem', 'like', '%Empréstimo%')
+                    ->orWhere('mensagem', 'like', '%solicitou%');
+            })
+            ->latest()
+            ->first();
+
+        if ($notificacao) {
+            return [
+                'titulo' => $notificacao->titulo ?? 'Alerta de empréstimo',
+                'mensagem' => $notificacao->mensagem,
+                'tipo' => $notificacao->tipo ?? 'warning',
+            ];
+        }
+
+        $pendentesCount = Emprestimo::query()->where('status', 'pendente')->count();
+        if ($pendentesCount > 0) {
+            return [
+                'titulo' => 'Solicitações pendentes',
+                'mensagem' => $pendentesCount === 1
+                    ? 'Existe 1 solicitação de empréstimo pendente de aprovação.'
+                    : "Existem {$pendentesCount} solicitações de empréstimo pendentes de aprovação.",
+                'tipo' => 'info',
+            ];
+        }
+
+        return null;
+    }
+
+    public function dispensarAlerta(): void
+    {
+        $this->alertaDispensado = true;
+    }
 
     #[Computed]
     public function emprestimosAtivos(): Collection

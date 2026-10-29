@@ -134,6 +134,40 @@ class EmprestimoTest extends TestCase
             ->assertOk();
     }
 
+    public function test_loan_alert_displays_on_emprestimos_and_can_be_dismissed_without_deleting_notification(): void
+    {
+        $admin = User::factory()->create();
+        $notificacao = \App\Models\NotificacaoSistema::create([
+            'user_id' => $admin->id,
+            'tipo' => 'info',
+            'titulo' => 'Novo empréstimo pendente',
+            'mensagem' => 'Lucas Gabriel Ribeiro solicitou 1 Impressora 3D Creality Ender 3 V3.',
+        ]);
+
+        // Alerta NÃO aparece na tela de notas fiscais
+        $this->actingAs($admin, 'web')
+            ->get('/notasFiscais')
+            ->assertOk()
+            ->assertDontSee('Lucas Gabriel Ribeiro solicitou 1 Impressora 3D');
+
+        // Alerta APARECE na tela de empréstimos
+        $this->actingAs($admin, 'web')
+            ->get('/emprestimos')
+            ->assertOk()
+            ->assertSee('Lucas Gabriel Ribeiro solicitou 1 Impressora 3D');
+
+        // Botão de dispensar alerta fecha da tela principal mantendo o registro no banco/notificações
+        Livewire::actingAs($admin, 'web')
+            ->test(\App\Livewire\Emprestimos\Index::class)
+            ->assertSee('Lucas Gabriel Ribeiro solicitou 1 Impressora 3D')
+            ->call('dispensarAlerta')
+            ->assertDontSee('Lucas Gabriel Ribeiro solicitou 1 Impressora 3D');
+
+        $this->assertDatabaseHas('notificacoes_sistema', [
+            'id' => $notificacao->id,
+        ]);
+    }
+
     private function createMonitor(): Monitor
     {
         return Monitor::create([
