@@ -32,7 +32,6 @@ class MonitorSeeder extends Seeder
                     'matricula' => $dados['matricula'],
                 ]);
 
-            // Preserva a conta e a senha já existentes.
             if ($monitor->exists) {
                 if ($monitor->trashed()) {
                     $monitor->restore();

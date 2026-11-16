@@ -20,15 +20,9 @@ class DadosTesteSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     *
-     * Contém apenas um registro de exemplo para cada entidade essencial,
-     * evitando sobrecarga no deploy e prevenindo duplicação de dados.
-     * Os perfis de Usuários e Monitores são mantidos exclusivamente em
-     * suas respectivas seeders (UserSeeder e MonitorSeeder).
      */
     public function run(): void
     {
-        // 1. Garante a existência dos perfis caso ainda não tenham sido semeados
         if (!User::exists()) {
             $this->call(UserSeeder::class);
         }
@@ -40,7 +34,6 @@ class DadosTesteSeeder extends Seeder
         $admin = User::first();
         $monitor = Monitor::first();
 
-        // 2. Item do Inventário (1 registro)
         $item = Item::withTrashed()->firstOrNew(['patrimonio' => 'PAT-MKR-001']);
         if ($item->trashed()) {
             $item->restore();
@@ -54,7 +47,6 @@ class DadosTesteSeeder extends Seeder
             'descricao' => 'Impressora FDM com volume de impressão 220x220x250mm, nivelamento automático.',
         ])->save();
 
-        // 3. Vitrine do Laboratório (1 registro)
         $vitrine = LaboratorioItem::withTrashed()->firstOrNew(['inventario_id' => $item->id]);
         if ($vitrine->trashed()) {
             $vitrine->restore();
@@ -64,7 +56,6 @@ class DadosTesteSeeder extends Seeder
             'imagem_path' => null,
         ])->save();
 
-        // 4. Serviço do Laboratório (1 registro)
         $servico = Servico::withTrashed()->firstOrNew(['nome' => 'Impressão 3D e Prototipagem Rápida']);
         if ($servico->trashed()) {
             $servico->restore();
@@ -75,7 +66,6 @@ class DadosTesteSeeder extends Seeder
             'imagem_path' => null,
         ])->save();
 
-        // 5. Evento (1 registro)
         $evento = Evento::withTrashed()->firstOrNew(['titulo' => 'Workshop de Introdução à Modelagem e Impressão 3D']);
         if ($evento->trashed()) {
             $evento->restore();
@@ -92,7 +82,6 @@ class DadosTesteSeeder extends Seeder
             'link_externo' => 'https://suap.ifg.edu.br',
         ])->save();
 
-        // 6. Conquista (1 registro)
         $conquista = Conquista::withTrashed()->firstOrNew(['titulo' => '1º Lugar na Feira Estadual de Inovação e Robótica']);
         if ($conquista->trashed()) {
             $conquista->restore();
@@ -103,7 +92,6 @@ class DadosTesteSeeder extends Seeder
             'imagem' => null,
         ])->save();
 
-        // 7. Empréstimo (1 registro)
         $emprestimo = Emprestimo::withTrashed()->firstOrNew([
             'aluno_matricula' => '202401001',
             'item_id' => $item->id,
@@ -122,7 +110,6 @@ class DadosTesteSeeder extends Seeder
             'motivo' => 'Desenvolvimento de protótipo para projeto acadêmico.',
         ])->save();
 
-        // 8. Nota Fiscal (1 registro)
         $nota = NotaFiscal::firstOrNew(['numero' => 'NF-2026-00451']);
         $nota->fill([
             'chave_acesso' => '52260100000000000000550010000004511000000451',
@@ -135,7 +122,6 @@ class DadosTesteSeeder extends Seeder
         ])->save();
         $nota->itens()->syncWithoutDetaching([$item->id]);
 
-        // 9. Histórico de Movimentação (1 registro)
         MovimentacaoItem::firstOrCreate(
             ['patrimonio' => $item->patrimonio, 'tipo' => 'cadastro_item'],
             [
@@ -152,7 +138,6 @@ class DadosTesteSeeder extends Seeder
             ]
         );
 
-        // 10. Notificação do Sistema (1 registro)
         if ($admin) {
             NotificacaoSistema::firstOrCreate(
                 ['titulo' => 'Novo empréstimo pendente'],

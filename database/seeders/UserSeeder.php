@@ -33,7 +33,6 @@ class UserSeeder extends Seeder
             $user = User::withTrashed()
                 ->firstOrNew(['email' => $data['email']]);
 
-            // Não redefinir a senha de uma conta existente.
             if ($user->exists) {
                 if ($user->trashed()) {
                     $user->restore();
@@ -59,7 +58,6 @@ class UserSeeder extends Seeder
 
                 $user->password = Hash::make($password);
             } else {
-                // Senha aleatória para contas novas não administrativas.
                 $user->password = Hash::make(
                     bin2hex(random_bytes(32))
                 );
