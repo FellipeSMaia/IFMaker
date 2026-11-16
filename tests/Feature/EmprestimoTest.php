@@ -62,7 +62,7 @@ class EmprestimoTest extends TestCase
         $this->assertSame(3, $item->fresh()->quantidade);
     }
 
-    public function test_loan_cannot_empty_inventory(): void
+    public function test_loan_can_take_exact_inventory_quantity_leaving_item_zeroed_and_not_deleted(): void
     {
         $admin = User::factory()->create();
         $item = $this->createItem(2);
@@ -73,6 +73,53 @@ class EmprestimoTest extends TestCase
             ->set('aluno_matricula', 'ALU-003')
             ->set('item_id', $item->id)
             ->set('quantidade', 2)
+            ->set('motivo', 'Aula prática')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseCount('emprestimos', 1);
+        $this->assertNotNull(Item::find($item->id));
+        $this->assertSame(0, $item->fresh()->quantidade);
+
+        // Quando zerado, não permite novos empréstimos
+        Livewire::actingAs($admin, 'web')
+            ->test('emprestimos.create')
+            ->set('aluno_nome', 'Outro Aluno')
+            ->set('aluno_matricula', 'ALU-004')
+            ->set('item_id', $item->id)
+            ->set('quantidade', 1)
+            ->set('motivo', 'Nova tentativa')
+            ->call('save')
+            ->assertHasErrors(['quantidade']);
+
+        // Permanece visível no inventário (com estilo transparente/cinza) e permite editar e excluir
+        $this->actingAs($admin, 'web')
+            ->get('/inventario')
+            ->assertOk()
+            ->assertSee($item->nome)
+            ->assertSee('Sem estoque')
+            ->assertSee('opacity-50');
+
+        Livewire::actingAs($admin, 'web')
+            ->test('inventario.edit', ['item' => $item->fresh()])
+            ->set('nome', 'Item Teste Editado Zerado')
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Item Teste Editado Zerado', $item->fresh()->nome);
+    }
+
+    public function test_loan_cannot_exceed_inventory_quantity(): void
+    {
+        $admin = User::factory()->create();
+        $item = $this->createItem(2);
+
+        Livewire::actingAs($admin, 'web')
+            ->test('emprestimos.create')
+            ->set('aluno_nome', 'Aluno Excesso')
+            ->set('aluno_matricula', 'ALU-005')
+            ->set('item_id', $item->id)
+            ->set('quantidade', 3)
             ->set('motivo', 'Aula prática')
             ->call('save')
             ->assertHasErrors(['quantidade']);

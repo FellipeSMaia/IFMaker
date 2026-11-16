@@ -58,15 +58,24 @@
                             style="display: none;"
                         >
                             @forelse ($this->itens as $item)
+                                @php($semEstoque = $item->quantidade <= 0)
                                 <button
                                     type="button"
-                                    wire:click="selectItem({{ $item->id }})"
-                                    @click="dropdownOpen = false"
+                                    @if (! $semEstoque)
+                                        wire:click="selectItem({{ $item->id }})"
+                                        @click="dropdownOpen = false"
+                                    @endif
+                                    @disabled($semEstoque)
                                     wire:key="search-item-{{ $item->id }}"
-                                    class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 {{ $item_id === $item->id ? 'bg-ifg-50/70 text-ifg-900 font-semibold dark:bg-ifg-950/40 dark:text-ifg-200' : '' }}"
+                                    @class([
+                                        'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                                        'cursor-not-allowed bg-gray-100/70 opacity-50 dark:bg-gray-800/40' => $semEstoque,
+                                        'hover:bg-gray-100 dark:hover:bg-gray-800' => ! $semEstoque,
+                                        'bg-ifg-50/70 text-ifg-900 font-semibold dark:bg-ifg-950/40 dark:text-ifg-200' => ! $semEstoque && $item_id === $item->id,
+                                    ])
                                 >
                                     <div class="min-w-0">
-                                        <div class="truncate text-gray-900 dark:text-white font-medium">
+                                        <div @class(['truncate font-medium', 'text-gray-400 dark:text-gray-500' => $semEstoque, 'text-gray-900 dark:text-white' => ! $semEstoque])>
                                             {{ $item->nome }}
                                         </div>
                                         <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
@@ -76,9 +85,15 @@
                                         </div>
                                     </div>
                                     <div class="shrink-0 text-right">
-                                        <span class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-400">
-                                            {{ $item->quantidade }} em estoque
-                                        </span>
+                                        @if ($semEstoque)
+                                            <span class="inline-flex items-center rounded-md bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-400/20 dark:bg-gray-800 dark:text-gray-400">
+                                                0 em estoque (Indisponível)
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-400">
+                                                {{ $item->quantidade }} em estoque
+                                            </span>
+                                        @endif
                                     </div>
                                 </button>
                             @empty
@@ -98,8 +113,8 @@
                         <select id="item_id" wire:model.live="item_id" class="form-input">
                             <option value="">Selecione na lista suspensa...</option>
                             @foreach ($this->itens as $item)
-                                <option value="{{ $item->id }}">
-                                    {{ $item->nome }} | Patr: {{ $item->patrimonio ?? 'S/N' }} | Qtd: {{ $item->quantidade }}
+                                <option value="{{ $item->id }}" @disabled($item->quantidade <= 0)>
+                                    {{ $item->nome }} | Patr: {{ $item->patrimonio ?? 'S/N' }} | Qtd: {{ $item->quantidade }}{{ $item->quantidade <= 0 ? ' (Indisponível)' : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -137,7 +152,7 @@
             <div>
                 <label for="quantidade" class="form-label">Quantidade solicitada</label>
                 <input id="quantidade" type="number" min="1" wire:model.defer="quantidade" class="form-input">
-                <p class="mt-1 text-xs text-gray-400">A quantidade precisa ser menor que o estoque disponível.</p>
+                <p class="mt-1 text-xs text-gray-400">A quantidade solicitada pode ser de até o total disponível em estoque.</p>
                 @error('quantidade') <p class="form-error">{{ $message }}</p> @enderror
             </div>
             <div>

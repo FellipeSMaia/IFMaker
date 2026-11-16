@@ -60,6 +60,16 @@ class Manage extends Component
                 'integer',
                 'exists:itens,id',
                 Rule::unique('laboratorio_itens', 'inventario_id')->ignore($this->editingId),
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $item = Item::find($value);
+                    $existingInventarioId = $this->editingId
+                        ? LaboratorioItem::whereKey($this->editingId)->value('inventario_id')
+                        : null;
+
+                    if ($item && $item->quantidade <= 0 && (int) $existingInventarioId !== (int) $value) {
+                        $fail('O item selecionado está com estoque zerado e desativado para esta ação.');
+                    }
+                },
             ],
             'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'especificacoes_tecnicas' => ['nullable', 'string', 'max:5000'],

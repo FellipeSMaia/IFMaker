@@ -38,11 +38,17 @@ class Create extends Component
 
         $this->itemNome = $item?->nome ?? '';
         $this->itemPatrimonio = $item?->patrimonio ?? 'Sem patrimônio';
-        $this->resetValidation('quantidade');
+        $this->resetValidation(['item_id', 'quantidade']);
     }
 
     public function selectItem(int $itemId): void
     {
+        $item = Item::query()->whereKey($itemId)->first();
+
+        if (! $item || $item->quantidade <= 0) {
+            return;
+        }
+
         $this->item_id = $itemId;
         $this->updatedItemId($itemId);
     }
@@ -69,7 +75,6 @@ class Create extends Component
                 $q->where('disponibilidade', 'disponivel')
                   ->orWhere('disponibilidade', 'disponível');
             })
-            ->where('quantidade', '>', 0)
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $lower = mb_strtolower($search);
@@ -80,6 +85,7 @@ class Create extends Component
                         ->orWhereRaw('LOWER(patrimonio) LIKE ?', ["%{$lower}%"]);
                 });
             })
+            ->orderByRaw('CASE WHEN quantidade > 0 THEN 0 ELSE 1 END')
             ->orderBy('nome')
             ->get();
     }
@@ -110,9 +116,9 @@ class Create extends Component
                 ]);
             }
 
-            if ($this->quantidade >= $item->quantidade) {
+            if ($item->quantidade <= 0 || $this->quantidade > $item->quantidade) {
                 throw ValidationException::withMessages([
-                    'quantidade' => "A quantidade solicitada deve ser menor que o estoque disponível ({$item->quantidade}).",
+                    'quantidade' => "A quantidade solicitada não pode ser maior que o estoque disponível ({$item->quantidade}).",
                 ]);
             }
 

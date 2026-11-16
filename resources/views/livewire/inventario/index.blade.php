@@ -61,33 +61,46 @@
             </thead>
             <tbody>
                 @foreach ($this->itens as $item)
-                    <tr wire:key="item-{{ $item->id }}">
+                    @php($semEstoque = $item->quantidade <= 0)
+                    <tr
+                        wire:key="item-{{ $item->id }}"
+                        @class([
+                            '!bg-gray-100/80 opacity-50 grayscale transition-opacity hover:opacity-80 dark:!bg-gray-800/40' => $semEstoque,
+                        ])
+                    >
                         <td class="whitespace-nowrap font-mono text-xs !text-gray-500">{{ $item->patrimonio ?? '—' }}</td>
                         <td class="max-w-xs">
-                            <div class="truncate font-medium text-gray-900">{{ $item->nome }}</div>
+                            <div @class(['truncate font-medium', 'text-gray-500 dark:text-gray-400' => $semEstoque, 'text-gray-900' => ! $semEstoque])>{{ $item->nome }}</div>
                             <div class="mt-0.5 truncate text-xs text-gray-500">
                                 {{ $item->descricao ? Str::limit($item->descricao, 70) : 'Sem descrição' }}
                             </div>
                         </td>
-                        <td>{{ ucfirst($item->categoria) }}</td>
-                        <td class="text-center font-mono !text-gray-900">{{ $item->quantidade }}</td>
+                        <td @class(['!text-gray-400' => $semEstoque])>{{ ucfirst($item->categoria) }}</td>
+                        <td @class(['text-center font-mono', '!text-gray-400 font-semibold' => $semEstoque, '!text-gray-900' => ! $semEstoque])>{{ $item->quantidade }}</td>
                         <td>
-                            <span @class([
-                                'status-badge',
-                                'bg-emerald-100 text-emerald-800' => $item->disponibilidade === 'disponivel',
-                                'bg-blue-100 text-blue-800' => $item->disponibilidade === 'exclusivo para uso local',
-                            ])>
-                                {{ $item->disponibilidade === 'disponivel' ? 'Disponível' : 'Uso local' }}
-                            </span>
+                            @if ($semEstoque)
+                                <span class="status-badge bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                    Sem estoque
+                                </span>
+                            @else
+                                <span @class([
+                                    'status-badge',
+                                    'bg-emerald-100 text-emerald-800' => $item->disponibilidade === 'disponivel',
+                                    'bg-blue-100 text-blue-800' => $item->disponibilidade === 'exclusivo para uso local',
+                                ])>
+                                    {{ $item->disponibilidade === 'disponivel' ? 'Disponível' : 'Uso local' }}
+                                </span>
+                            @endif
                         </td>
                         <td>
                             <span @class([
                                 'status-badge',
-                                'bg-emerald-100 text-emerald-800' => $item->ativo === 'ativo',
-                                'bg-amber-100 text-amber-800' => $item->ativo === 'manutenção',
-                                'bg-red-100 text-red-700' => $item->ativo === 'inativo',
+                                'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300' => $semEstoque,
+                                'bg-emerald-100 text-emerald-800' => ! $semEstoque && $item->ativo === 'ativo',
+                                'bg-amber-100 text-amber-800' => ! $semEstoque && $item->ativo === 'manutenção',
+                                'bg-red-100 text-red-700' => ! $semEstoque && $item->ativo === 'inativo',
                             ])>
-                                {{ $item->ativo === 'manutenção' ? 'Manutenção' : ucfirst($item->ativo) }}
+                                {{ $semEstoque ? 'Desativado (0)' : ($item->ativo === 'manutenção' ? 'Manutenção' : ucfirst($item->ativo)) }}
                             </span>
                         </td>
                         <td class="whitespace-nowrap text-xs !text-gray-500">{{ $item->updated_at?->format('d/m/Y H:i') ?? '—' }}</td>

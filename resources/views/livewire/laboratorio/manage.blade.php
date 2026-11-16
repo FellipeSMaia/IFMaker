@@ -33,7 +33,9 @@
                         <select id="inventario_id" wire:model="inventario_id" class="form-input">
                             <option value="">Selecione um item</option>
                             @foreach ($this->itensDisponiveis as $item)
-                                <option value="{{ $item->id }}">{{ $item->nome }}{{ $item->patrimonio ? ' | '.$item->patrimonio : '' }}</option>
+                                <option value="{{ $item->id }}" @disabled($item->quantidade <= 0 && (int) $inventario_id !== $item->id)>
+                                    {{ $item->nome }}{{ $item->patrimonio ? ' | '.$item->patrimonio : '' }}{{ $item->quantidade <= 0 ? ' (Sem estoque - Desativado)' : '' }}
+                                </option>
                             @endforeach
                         </select>
                         @error('inventario_id') <p class="form-error">{{ $message }}</p> @enderror

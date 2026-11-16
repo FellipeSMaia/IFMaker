@@ -41,7 +41,7 @@ class Manage extends Component
 
             $item = $emprestimo->item()->lockForUpdate()->firstOrFail();
 
-            if ($emprestimo->quantidade >= $item->quantidade) {
+            if ($item->ativo !== 'ativo' || $item->disponibilidade !== 'disponivel' || $item->quantidade <= 0 || $emprestimo->quantidade > $item->quantidade) {
                 $this->addError('estoque', "O item {$item->nome} não possui estoque suficiente para aprovação.");
                 return false;
             }

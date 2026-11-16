@@ -100,7 +100,11 @@
                             <label class="form-label">Itens do inventário vinculados</label>
                             <div class="grid max-h-40 gap-2 overflow-y-auto rounded-lg border border-gray-200 p-3 sm:grid-cols-2">
                                 @foreach ($this->itensDisponiveis() as $item)
-                                    <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="itemIds" value="{{ $item->id }}" class="rounded border-gray-300 text-ifg-600 focus:ring-ifg-500">{{ $item->nome }} <span class="font-mono text-xs text-gray-400">{{ $item->patrimonio }}</span></label>
+                                    @php($desativadoNota = $item->quantidade <= 0 && ! in_array((string) $item->id, $itemIds, true))
+                                    <label @class(['flex items-center gap-2 text-sm', 'cursor-not-allowed opacity-50 text-gray-400' => $desativadoNota, 'text-gray-700' => ! $desativadoNota])>
+                                        <input type="checkbox" wire:model="itemIds" value="{{ $item->id }}" @disabled($desativadoNota) class="rounded border-gray-300 text-ifg-600 focus:ring-ifg-500 disabled:cursor-not-allowed disabled:opacity-50">
+                                        {{ $item->nome }} <span class="font-mono text-xs text-gray-400">{{ $item->patrimonio }}{{ $item->quantidade <= 0 ? ' (0 em estoque)' : '' }}</span>
+                                    </label>
                                 @endforeach
                             </div>
                         </div>
