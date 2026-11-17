@@ -56,31 +56,6 @@
             <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
         @endif
 
-        @if ($this->solicitacoesPendentes->isNotEmpty())
-            <div class="data-table-card">
-                <div class="border-b border-gray-100 px-4 py-3">
-                    <h2 class="text-sm font-semibold text-gray-900">Solicitações pendentes ({{ $this->solicitacoesPendentes->count() }})</h2>
-                    <p class="mt-0.5 text-xs text-gray-500">Itens aguardando aprovação. Evite cadastrar um novo empréstimo para eles.</p>
-                </div>
-                <table class="data-table">
-                    <thead>
-                        <tr><th>Item</th><th>Aluno</th><th>Qtd.</th><th>Solicitante</th><th>Data</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($this->solicitacoesPendentes as $pendente)
-                            <tr wire:key="pendente-{{ $pendente->id }}">
-                                <td class="font-medium text-gray-900">{{ $pendente->item?->nome ?? 'Item não identificado' }}</td>
-                                <td>{{ $pendente->aluno_nome }} <span class="font-mono text-xs text-gray-500">({{ $pendente->aluno_matricula }})</span></td>
-                                <td>{{ $pendente->quantidade }}</td>
-                                <td>{{ $pendente->solicitante?->nome ?? $pendente->solicitante?->name ?? '—' }}</td>
-                                <td class="whitespace-nowrap font-mono text-xs">{{ $pendente->created_at?->format('d/m/Y H:i') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-
         @if (! $alertaDispensado && $this->alertaEmprestimo)
             <div
                 x-data="{ show: true }"
