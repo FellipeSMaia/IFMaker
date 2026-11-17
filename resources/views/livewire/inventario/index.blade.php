@@ -56,7 +56,7 @@
                     <th>Disponibilidade</th>
                     <th>Status</th>
                     <th>Atualização</th>
-                    <th class="!text-right">Ações</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
