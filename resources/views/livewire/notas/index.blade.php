@@ -57,7 +57,7 @@
         @else
             <table class="data-table">
                 <thead>
-                    <tr><th>Nota</th><th>Fornecedor</th><th>Emissão</th><th>Valor</th><th>Expiração</th><th>Status</th><th>Itens</th><th class="!text-right">Ações</th></tr>
+                    <tr><th>Nota</th><th>Fornecedor</th><th>Emissão</th><th>Valor</th><th>Expiração</th><th>Status</th><th>Itens</th><th class="text-right">Ações</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($this->notas() as $nota)
