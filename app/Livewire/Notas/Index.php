@@ -134,7 +134,7 @@ class Index extends Component
 
     public function abrirVisualizacao(int $id): void
     {
-        $this->authorizeAdmin();
+        abort_unless(auth('web')->check() || auth('monitor')->check(), 403);
         $nota = NotaFiscal::findOrFail($id);
 
         if (! $nota->caminho_arquivo) {

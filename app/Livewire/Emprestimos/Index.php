@@ -21,7 +21,13 @@ class Index extends Component
     #[Computed]
     public function alertaEmprestimo(): ?array
     {
+        $pendentesCount = Emprestimo::query()->where('status', 'pendente')->count();
+        if ($pendentesCount === 0) {
+            return null;
+        }
+
         $notificacao = NotificacaoSistema::query()
+            ->whereNull('lida_em')
             ->where(function ($q) {
                 if (auth()->check()) {
                     $q->where('user_id', auth()->id())->orWhereNull('user_id');
@@ -45,18 +51,13 @@ class Index extends Component
             ];
         }
 
-        $pendentesCount = Emprestimo::query()->where('status', 'pendente')->count();
-        if ($pendentesCount > 0) {
-            return [
-                'titulo' => 'Solicitações pendentes',
-                'mensagem' => $pendentesCount === 1
-                    ? 'Existe 1 solicitação de empréstimo pendente de aprovação.'
-                    : "Existem {$pendentesCount} solicitações de empréstimo pendentes de aprovação.",
-                'tipo' => 'info',
-            ];
-        }
-
-        return null;
+        return [
+            'titulo' => 'Solicitações pendentes',
+            'mensagem' => $pendentesCount === 1
+                ? 'Existe 1 solicitação de empréstimo pendente de aprovação.'
+                : "Existem {$pendentesCount} solicitações de empréstimo pendentes de aprovação.",
+            'tipo' => 'info',
+        ];
     }
 
     public function dispensarAlerta(): void

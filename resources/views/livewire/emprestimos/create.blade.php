@@ -54,7 +54,7 @@
                             @click.outside="dropdownOpen = false"
                             x-cloak
                             x-transition
-                            class="absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-gray-200 bg-[var(--surface)] p-1 shadow-xl dark:border-gray-800"
+                            class="absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-700 dark:bg-gray-900"
                             style="display: none;"
                         >
                             @forelse ($this->itens as $item)
@@ -69,9 +69,9 @@
                                     wire:key="search-item-{{ $item->id }}"
                                     @class([
                                         'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
-                                        'cursor-not-allowed bg-gray-100/70 opacity-50 dark:bg-gray-800/40' => $semEstoque,
-                                        'hover:bg-gray-100 dark:hover:bg-gray-800' => ! $semEstoque,
-                                        'bg-ifg-50/70 text-ifg-900 font-semibold dark:bg-ifg-950/40 dark:text-ifg-200' => ! $semEstoque && $item_id === $item->id,
+                                        'cursor-not-allowed bg-gray-100 opacity-60 dark:bg-gray-800' => $semEstoque,
+                                        'hover:bg-ifg-50 dark:hover:bg-gray-800' => ! $semEstoque,
+                                        'bg-ifg-100 text-ifg-700 font-semibold ring-1 ring-inset ring-ifg-500 dark:bg-ifg-600 dark:text-white dark:ring-ifg-500' => ! $semEstoque && $item_id === $item->id,
                                     ])
                                 >
                                     <div class="min-w-0">
@@ -123,7 +123,7 @@
 
                 {{-- Exibição do Item Selecionado em Destaque --}}
                 @if ($item_id)
-                    <div class="mt-3 flex items-center justify-between rounded-xl border border-ifg-200 bg-ifg-50/80 px-4 py-3 text-sm text-ifg-900 dark:border-ifg-900/60 dark:bg-ifg-950/40 dark:text-ifg-200">
+                    <div class="mt-3 flex items-center justify-between rounded-xl border border-ifg-500 bg-ifg-100 px-4 py-3 text-sm text-ifg-700 shadow-sm dark:border-ifg-500 dark:bg-ifg-600 dark:text-white">
                         <div class="flex items-center gap-3">
                             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ifg-600 text-white">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -132,7 +132,7 @@
                             </div>
                             <div>
                                 <div class="font-semibold">{{ $itemNome }}</div>
-                                <div class="text-xs text-ifg-700 dark:text-ifg-300">
+                                <div class="text-xs text-ifg-700 dark:text-ifg-100">
                                     Patrimônio: <span class="font-mono font-medium">{{ $itemPatrimonio }}</span>
                                 </div>
                             </div>

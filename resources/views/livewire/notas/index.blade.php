@@ -72,7 +72,7 @@
                             <td class="whitespace-nowrap"><span @class(['status-badge font-mono', 'bg-red-100 text-red-700' => $nota->data_expiracao->isPast(), 'bg-amber-100 text-amber-800' => $nota->proximaDoVencimento(), 'bg-emerald-100 text-emerald-800' => ! $nota->data_expiracao->isPast() && ! $nota->proximaDoVencimento()])>{{ $nota->data_expiracao->format('d/m/Y') }}</span></td>
                             <td class="whitespace-nowrap"><span @class(['status-badge', 'bg-emerald-100 text-emerald-800' => $nota->status === 'ativa', 'bg-gray-100 text-gray-700' => $nota->status === 'arquivada'])>{{ $nota->status === 'ativa' ? 'Ativa' : 'Arquivada' }}</span></td>
                             <td class="max-w-[12rem] text-xs"><div class="truncate" title="{{ $nota->itens->pluck('nome')->join(', ') }}">{{ $nota->itens->count() ? $nota->itens->pluck('nome')->join(', ') : 'Nenhum' }}</div></td>
-                            <td class="text-right">@can('manage-monitors')<a href="{{ route('notas.show', $nota) }}" class="text-xs font-semibold text-ifg-700 transition-colors hover:text-ifg-600">Visualizar</a>@endcan</td>
+                            <td class="text-right">@can('manage-monitors')<a href="{{ route('notas.show', $nota) }}" class="text-xs font-semibold text-ifg-700 transition-colors hover:text-ifg-600">Visualizar</a>@else<button type="button" wire:click="abrirVisualizacao({{ $nota->id }})" class="text-xs font-semibold text-ifg-700 transition-colors hover:text-ifg-600">Visualizar</button>@endcan</td>
                         </tr>
                     @endforeach
                 </tbody>

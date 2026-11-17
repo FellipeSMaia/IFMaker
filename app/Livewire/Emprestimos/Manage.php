@@ -53,6 +53,7 @@ class Manage extends Component
         });
 
         if ($approved) {
+            $this->limparAlertas();
             session()->flash('success', 'Empréstimo aprovado com sucesso.');
         }
     }
@@ -67,8 +68,19 @@ class Manage extends Component
             ->update(['status' => 'negado']) > 0;
 
         if ($denied) {
+            $this->limparAlertas();
             session()->flash('success', 'Empréstimo negado.');
         }
+    }
+
+    private function limparAlertas(): void
+    {
+        \App\Models\NotificacaoSistema::query()
+            ->whereNull('lida_em')
+            ->where(fn ($q) => $q->where('titulo', 'like', '%empréstimo%')
+                ->orWhere('mensagem', 'like', '%empréstimo%')
+                ->orWhere('mensagem', 'like', '%solicitou%'))
+            ->update(['lida_em' => now()]);
     }
 
     public function render(): View
