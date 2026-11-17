@@ -55,7 +55,7 @@
                                     @click="$dispatch('open-modal', {
                                         title: 'Negar Empréstimo',
                                         message: 'Deseja realmente negar esta solicitação de empréstimo?',
-                                        type: 'warning',
+                                        type: 'danger',
                                         confirmText: 'Sim, negar',
                                         cancelText: 'Cancelar',
                                         onConfirm: () => $wire.deny({{ $emprestimo->id }})

@@ -243,7 +243,7 @@
         x-transition:leave="ease-in duration-200"
         x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        class="relative w-full max-w-lg transform overflow-hidden rounded-2xl border border-gray-200/90 bg-[var(--surface)] text-left shadow-2xl transition-all sm:my-8 dark:border-gray-800"
+        class="relative w-full max-w-lg transform overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-2xl transition-all sm:my-8 dark:border-gray-700 dark:bg-gray-900"
     >
         {{-- Cabeçalho com Ícone Dinâmico e Botão Fechar --}}
         <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5 dark:border-gray-800/80">
@@ -331,7 +331,7 @@
         </div>
 
         {{-- Rodapé com Ações (Cancelar / Confirmar) --}}
-        <div class="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/70 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3 dark:border-gray-800/80 dark:bg-gray-900/40">
+        <div class="flex flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50 px-6 py-4 sm:flex-row sm:justify-end sm:gap-3 dark:border-gray-800 dark:bg-gray-800">
             {{-- Botão Cancelar (ocultado se for apenas alert) --}}
             <button
                 x-ref="cancelButton"

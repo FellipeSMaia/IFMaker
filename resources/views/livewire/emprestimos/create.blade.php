@@ -25,7 +25,7 @@
             </div>
             <div>
                 <label for="aluno_matricula" class="form-label">Matrícula do aluno</label>
-                <input id="aluno_matricula" type="text" wire:model.defer="aluno_matricula" class="form-input">
+                <input id="aluno_matricula" type="text" inputmode="numeric" pattern="[0-9]*" wire:model.live.debounce.300ms="aluno_matricula" x-on:input="$el.value = $el.value.replace(/\D+/g, '')" class="form-input">
                 @error('aluno_matricula') <p class="form-error">{{ $message }}</p> @enderror
             </div>
 

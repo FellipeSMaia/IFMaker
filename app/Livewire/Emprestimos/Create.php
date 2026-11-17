@@ -32,6 +32,21 @@ class Create extends Component
         $this->data_devolucao = now()->addDay()->format('Y-m-d\\TH:i');
     }
 
+    public function updatedAlunoMatricula(string $value): void
+    {
+        $this->aluno_matricula = preg_replace('/\D+/', '', $value) ?? '';
+    }
+
+    protected function messages(): array
+    {
+        return ['aluno_matricula.regex' => 'A matrícula deve conter apenas números.'];
+    }
+
+    protected function itemTemPendencia(int $itemId): bool
+    {
+        return Emprestimo::query()->where('item_id', $itemId)->where('status', 'pendente')->exists();
+    }
+
     public function updatedItemId(?int $itemId, ?string $key = null): void
     {
         $item = $itemId ? Item::query()->whereKey($itemId)->first() : null;
@@ -46,6 +61,11 @@ class Create extends Component
         $item = Item::query()->whereKey($itemId)->first();
 
         if (! $item || $item->quantidade <= 0) {
+            return;
+        }
+
+        if ($this->itemTemPendencia($itemId)) {
+            $this->addError('item_id', 'Este item já possui uma solicitação de empréstimo pendente.');
             return;
         }
 
@@ -67,6 +87,7 @@ class Create extends Component
         $search = trim($this->itemSearch);
 
         return Item::query()
+            ->whereNotIn('id', Emprestimo::query()->where('status', 'pendente')->select('item_id'))
             ->where(function ($q) {
                 $q->where('ativo', 'ativo')
                   ->orWhere('ativo', 'Ativo');
@@ -94,7 +115,7 @@ class Create extends Component
     {
         return [
             'aluno_nome' => ['required', 'string', 'max:255'],
-            'aluno_matricula' => ['required', 'string', 'max:255'],
+            'aluno_matricula' => ['required', 'string', 'regex:/^\d+$/', 'max:255'],
             'item_id' => ['required', 'integer', 'exists:itens,id'],
             'quantidade' => ['required', 'integer', 'min:1'],
             'data_emissao' => ['required', 'date'],
@@ -119,6 +140,12 @@ class Create extends Component
             if ($item->quantidade <= 0 || $this->quantidade > $item->quantidade) {
                 throw ValidationException::withMessages([
                     'quantidade' => "A quantidade solicitada não pode ser maior que o estoque disponível ({$item->quantidade}).",
+                ]);
+            }
+
+            if ($this->itemTemPendencia($item->id)) {
+                throw ValidationException::withMessages([
+                    'item_id' => 'Este item já possui uma solicitação de empréstimo pendente.',
                 ]);
             }
 

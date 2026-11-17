@@ -91,6 +91,16 @@ class Index extends Component
     }
 
     #[Computed]
+    public function solicitacoesPendentes(): Collection
+    {
+        return Emprestimo::query()
+            ->with(['item', 'solicitante'])
+            ->where('status', 'pendente')
+            ->latest()
+            ->get();
+    }
+
+    #[Computed]
     public function resumo(): array
     {
         return [
@@ -103,7 +113,7 @@ class Index extends Component
     #[On('emprestimos-atualizados')]
     public function atualizarEmprestimos(): void
     {
-        unset($this->emprestimosAtivos, $this->resumo);
+        unset($this->emprestimosAtivos, $this->resumo, $this->solicitacoesPendentes);
     }
 
     public function isOverdue(Emprestimo $emprestimo): bool
