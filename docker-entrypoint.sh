@@ -21,6 +21,9 @@ chown -R www-data:www-data \
 echo "Limpando configuração antiga..."
 php artisan config:clear
 
+echo "Criando link do storage..."
+php artisan storage:link --force || true
+
 echo "Executando migrations..."
 php artisan migrate --force
 

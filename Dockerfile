@@ -66,6 +66,9 @@ RUN touch database/database.sqlite \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod -R ug+rwX storage bootstrap/cache database
 
+# Limites de upload (padrao do PHP e 2MB; o sistema aceita ate 10MB)
+RUN printf 'upload_max_filesize=12M\npost_max_size=16M\nmemory_limit=256M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV LOG_CHANNEL=stderr

@@ -70,7 +70,7 @@
             </div>
             <table class="data-table">
                 <thead>
-                    <tr><th>Item</th><th>Imagem</th><th>Especificações</th><th class="text-right">Ações</th></tr>
+                    <tr><th>Item</th><th>Imagem</th><th>Especificações</th><th class="!text-right">Ações</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($this->vitrine as $vitrine)
@@ -180,7 +180,7 @@
             </div>
             <table class="data-table">
                 <thead>
-                    <tr><th>Serviço / Tipo</th><th>Imagem</th><th>Descrição</th><th class="text-right">Ações</th></tr>
+                    <tr><th>Serviço / Tipo</th><th>Imagem</th><th>Descrição</th><th class="!text-right">Ações</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($this->servicos as $servico)
