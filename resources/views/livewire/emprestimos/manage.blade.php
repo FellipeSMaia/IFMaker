@@ -30,7 +30,7 @@
                     <th>Item</th>
                     <th class="!text-center">Quantidade</th>
                     <th>Motivo</th>
-                    <th class="!text-right">Ações</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,7 +47,7 @@
                         <td class="text-center font-mono">{{ $emprestimo->quantidade }}</td>
                         <td class="max-w-xs text-xs">{{ $emprestimo->motivo }}</td>
                         <td>
-                            <div class="flex flex-wrap justify-end gap-2">
+                            <div class="flex flex-wrap items-center justify-start gap-2">
                                 <button type="button" wire:click="approve({{ $emprestimo->id }})" class="primary-button px-3 py-1 text-xs">Aprovar</button>
                                 <button
                                     type="button"

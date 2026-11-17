@@ -105,7 +105,7 @@
                         </td>
                         <td class="whitespace-nowrap text-xs !text-gray-500">{{ $item->updated_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td>
-                            <div class="flex items-center justify-end gap-2">
+                            <div class="flex items-center justify-start gap-2">
                                 <a href="{{ route('inventario.edit', $item) }}" class="secondary-button px-3 py-1 text-xs">
                                     Editar
                                 </a>

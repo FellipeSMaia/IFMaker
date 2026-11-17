@@ -119,7 +119,7 @@
                         <th>Empréstimo</th>
                         <th>Vencimento</th>
                         <th>Status</th>
-                        <th class="!text-right">Ações</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -136,8 +136,10 @@
                             <td class="whitespace-nowrap font-mono text-xs">{{ $emprestimo->data_emissao?->format('d/m/Y') }}</td>
                             <td class="whitespace-nowrap font-mono text-xs {{ $atrasado ? 'font-semibold !text-red-600' : '' }}">{{ $emprestimo->data_devolucao?->format('d/m/Y') ?? '-' }}</td>
                             <td><span class="status-badge {{ $atrasado ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800' }}">{{ $atrasado ? 'Atrasado' : 'Ativo' }}</span></td>
-                            <td class="text-right">
-                                <button type="button" wire:click="$dispatch('abrir-detalhes-emprestimo', { id: {{ $emprestimo->id }} })" class="secondary-button whitespace-nowrap px-3 py-1 text-xs">Ver detalhes</button>
+                            <td>
+                                <div class="flex items-center justify-start gap-2">
+                                    <button type="button" wire:click="$dispatch('abrir-detalhes-emprestimo', { id: {{ $emprestimo->id }} })" class="secondary-button whitespace-nowrap px-3 py-1 text-xs">Ver detalhes</button>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

@@ -70,7 +70,7 @@
             </div>
             <table class="data-table">
                 <thead>
-                    <tr><th>Item</th><th>Imagem</th><th>Especificações</th><th class="!text-right">Ações</th></tr>
+                    <tr><th>Item</th><th>Imagem</th><th>Especificações</th><th>Ações</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($this->vitrine as $vitrine)
@@ -85,7 +85,7 @@
                             </td>
                             <td class="max-w-md text-xs">{{ $vitrine->especificacoes_tecnicas ? Str::limit($vitrine->especificacoes_tecnicas, 100) : 'Não informado' }}</td>
                             <td>
-                                <div class="flex justify-end gap-3 text-xs font-semibold">
+                                <div class="flex items-center justify-start gap-3 text-xs font-semibold">
                                     <button type="button" wire:click="edit({{ $vitrine->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
                                     <button
                                         type="button"
@@ -180,7 +180,7 @@
             </div>
             <table class="data-table">
                 <thead>
-                    <tr><th>Serviço / Tipo</th><th>Imagem</th><th>Descrição</th><th class="!text-right">Ações</th></tr>
+                    <tr><th>Serviço / Tipo</th><th>Imagem</th><th>Descrição</th><th>Ações</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($this->servicos as $servico)
@@ -198,7 +198,7 @@
                             </td>
                             <td class="max-w-md text-xs">{{ $servico->descricao ? Str::limit($servico->descricao, 100) : 'Sem descrição' }}</td>
                             <td>
-                                <div class="flex justify-end gap-3 text-xs font-semibold">
+                                <div class="flex items-center justify-start gap-3 text-xs font-semibold">
                                     <button type="button" wire:click="editServico({{ $servico->id }})" class="text-ifg-700 transition-colors hover:text-ifg-600">Editar</button>
                                     <button
                                         type="button"
